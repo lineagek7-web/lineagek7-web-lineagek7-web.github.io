@@ -37,8 +37,10 @@
   --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--paper);overflow-x:hidden;overscroll-behavior:none;
+html,body{margin:0;height:100%;background:var(--paper);overscroll-behavior:none;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html{overflow-x:hidden}
+body{overflow-x:clip}
 body{font-family:var(--sans);color:var(--ink);font-size:21px;font-weight:400;line-height:1.62;letter-spacing:-.01em;
   touch-action:manipulation}
 button,a{font:inherit;color:inherit;touch-action:manipulation}
@@ -539,7 +541,7 @@ h1:focus{outline:none}
       <li><span class="chk"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#E7D3A9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>새 놀이 그림 94종</li>
     </ul>
     <button class="btn main" id="bTrial">7일 무료로 시작하기</button>
-    <p style="font-size:15px;color:rgba(255,255,255,.62);text-align:center;margin-top:9px">무료 기간 중 해지하면 요금이 나가지 않아요</p>
+    <p style="font-size:17px;color:rgba(255,255,255,.85);text-align:center;margin-top:9px">무료 기간 중 해지하면 요금이 나가지 않아요</p>
   </div>
   <div id="plusReport"></div>
   <div class="fine">지금은 시안이라 결제되지 않아요</div>
@@ -1114,7 +1116,7 @@ function renderResult(){
     stars+sum+cmp+'<div class="acts">'+acts+'</div>';
 
   if($('bAgain')) $('bAgain').onclick=function(){ openGame(R.game); };
-  if($('bShare')) $('bShare').onclick=function(){ modal('가족에게 보낼 주간 리포트', reportHTML(true)+'<p style="font-size:16px">출시 후에는 가족 휴대폰으로 문자·카카오톡이 전송돼요. 지금은 미리보기예요.</p>',[{label:'확인',main:true}]); };
+  if($('bShare')) $('bShare').onclick=function(){ modal('가족에게 보낼 주간 리포트', reportHTML(true)+'<p style="font-size:18px">출시 후에는 가족 휴대폰으로 문자·카카오톡이 전송돼요. 지금은 미리보기예요.</p>',[{label:'확인',main:true}]); };
   if($('bNextNow')) $('bNextNow').onclick=function(){ goNextCourse(); };
   if($('bStopCourse')) $('bStopCourse').onclick=function(){ endCourse(); };
   if($('bCourseAgain')) $('bCourseAgain').onclick=function(){ startCourse(R.len); };
@@ -1155,7 +1157,7 @@ function reportHTML(compact){
    ===================================================================== */
 $('plusReport').innerHTML=reportHTML();
 $('bTrial').onclick=function(){ modal('지금은 시안이에요','<p>지금은 시안이라 결제되지 않습니다.</p><p>출시 후 Google Play에서 구독할 수 있어요.</p>',[{label:'알겠어요',main:true}]); };
-var SW=[['웜 크림','#EDE6D8','배경 (눈부심 없음)'],['딥 포레스트','#1C4A38','주요 버튼'],['세이지','#E3E8DA','보조 면'],['골드','#B8892F','포인트'],['짙은 먹색','#0F1A14','본문'],['차분한 글자','#24352C','보조 글자']];
+var SW=[['웜 크림','#EDE6D8','배경'],['딥 포레스트','#1C4A38','주요 버튼'],['세이지','#E3E8DA','보조 면'],['골드','#B8892F','포인트'],['짙은 먹색','#0F1A14','본문'],['차분한 글자','#24352C','보조 글자']];
 var BANS=['색만으로 맞고 틀림을 알리지 않아요 — 체크·문장을 함께','17px보다 작은 글씨를 쓰지 않아요','길게 누르기·밀기·두 손가락 동작을 쓰지 않아요','놀이 중 광고·팝업으로 흐름을 끊지 않아요','틀렸을 때 빨간 X·경고음으로 겁주지 않아요'];
 function renderDesign(){
   if($('swatches').innerHTML) return;
