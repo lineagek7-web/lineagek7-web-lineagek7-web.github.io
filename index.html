@@ -837,8 +837,8 @@ function fallbackSpeak(txt,msg){
    ===================================================================== */
 function tileHTML(id){
   var m=meta(id); if(!m) return '';
-  return '<a class="gcard" href="#play" data-game="'+id+'">'+
-      thumbHTML(id)+
+  return '<a class="gcard" href="#play" data-game="'+id+'" aria-label="'+m.name+', '+m.mins+'">'+
+      '<span style="display:block" aria-hidden="true">'+thumbHTML(id)+'</span>'+
       '<span class="body"><span class="nm">'+m.name+'</span><span class="meta">'+m.mins+' · '+DIFF+' 난이도</span></span>'+
       (m.isNew?'<span class="pill new">새 놀이</span>':'')+
     '</a>';
