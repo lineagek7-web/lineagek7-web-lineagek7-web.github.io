@@ -151,7 +151,8 @@ memory_garden_app/
 
 ## 손가락 체조 사진 (v3.5)
 
-- `assets/finger_01_open.jpg` ~ `finger_06_thumb_pinky.jpg` — 900×900 · JPEG q84 (원본 1200×1200 PNG는 `downloads/memory_garden_finger_assets/`)
+- `assets/finger_01_open.jpg` ~ `finger_03_thumb_index.jpg` — 900×900 · JPEG q84 (원본 1200×1200 PNG는 `downloads/memory_garden_finger_assets/`)
+- `assets/finger_04_thumb_middle_v2.jpg` · `finger_05_thumb_ring_v2.jpg` · `finger_06_thumb_pinky_v2.jpg` — 같은 규격. 2026-11-29 사용자 실사 사진 3장을 바탕으로 다시 만든 4·5·6번(엄지+중지/약지/새끼, 나머지 세 손가락은 위로 편 자세). 이전 파일은 `downloads/memory_garden_finger_assets/superseded_v1/`에 보관.
 - 화면에는 `object-fit:contain` 으로 손이 잘리지 않게 표시하고, 손 모양이 바뀌는 차이(펴진 손가락 수 5 → 주먹 → 4 → 2 → 1 → 0)가 한눈에 보이게 배열했습니다.
 
 ## 카드를 늘릴 때
