@@ -210,6 +210,18 @@ memory_garden_app/
 같은 그림 찾기·사라진 그림·그림 순서·그림 자리·새로 나온 그림·장보기·그림 개수·그림 기억·이름과 그림·같은 종류가 모두 자동으로 새 카드를 씁니다.
 분류(`cat`)는 `food` · `plant` · `animal` · `thing` 중 하나로 적으면 「같은 종류」가 그대로 따라갑니다.
 
+## 검증 기록 (2026-11-29 · v3.7)
+
+라이브 `https://lineagek7-web.github.io/lineagek7-web-lineagek7-web.github.io/?v=38` (커밋 `32d4edf`)에서 **390×844** 로 실제로 눌러 확인했습니다.
+
+- **🎹 피아노** — 4×2 큰 건반 복원: 390폭에서 건반 **88×177px**(v3.5와 같은 크기) · 두 줄 사이 6px. 검은 건반 4개는 폭 55px · 높이 64px(= 건반 위쪽 **36%**)로 도–레(25%)·레–미(50%) 경계에 `translateX(-50%)` 로 얹힘. 계이름 글씨는 건반 위(374px)에서 **471px**부터 시작해 검은 건반 아래 끝(438px)과 **33px** 떨어져 겹칩 0. `#pStage` 넘칩 0(795/795), 360×640에서도 잘림 0
+- **놀이 15가지 안내 음성** — 15가지 전부 진입해 실제 재생 확인: `game_spot` · `game_match` · `game_missing_mem`(1.61s) → `game_missing_ask`(2.86s 완주) · `game_order_mem`(1.73s) → `game_order_ask`(3.21s 완주) · `game_where_mem`(1.59s) → `game_where_ask`(2.83s 완주) · `game_added`(2.83s 완주) · `game_grocery_mem`(1.72s) → `game_grocery_ask`(3.35s 완주) · `game_count`(2.82s 완주) · `game_oldnew`(1.61s) · `game_name`(2.01s) · `game_group`(1.71s) · `game_piano`(3.22s 완주) · `game_today`(1.88s) · `game_calc`(3.12s 완주) · `game_word`(3.16s)
+- **화면을 나가면 즉시 중단** — 틀린 그림(1.89s 재생 중)에서 뒤로 → `name null · paused true · currentTime 0`
+- **소리 크기** — 시트에서 `작게` → master 0.35 · `끄기` → master 0 · `크게` → master 1,지금 틀고 있던 음성에도 바로 적용(`Audio.volume` 0.7→0). 새로고침 뒤에도 `localStorage(mg_vol)` 값 유지(`크게`로 바꾸고 다시 열어 `크게`), 안내 문구 `소리를 보통으로 바꿨어요`
+- **파일** — 새 MP3 19개 모두 HTTP 200(28,556~33,740 bytes), 합계 29개
+- **오류** — `window.onerror`·`unhandledrejection`·`console.error` 수집기로 지켜보며 15가지·피아노를 여닫는 동안 **0건**
+- **스크린샷** — `downloads/mg_v3_7_piano.png` · `downloads/mg_v3_7_home_vol.png`(390×844) · `mg_v3_7_vol_sheet.png` · `mg_v3_7_missing_voice.png` · `mg_v3_7_piano_360.png`(360×640)
+
 ## 검증 기록 (2026-11-29 · v3.6)
 
 라이브 `https://lineagek7-web.github.io/lineagek7-web-lineagek7-web.github.io/?v=36c` (커밋 `7dd626c`)에서 앱 폭 390px로 실제로 눌러 확인했습니다.
