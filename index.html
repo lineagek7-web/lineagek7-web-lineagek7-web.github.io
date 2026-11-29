@@ -650,8 +650,9 @@ h1:focus{outline:none}
 #pStage .fp-track i{display:block;height:100%;width:100%;border-radius:999px;
   background:linear-gradient(90deg,#7FA98C 0%,#1E4D3B 100%);transition:width .12s linear}
 #pStage .fp-track.low i{background:linear-gradient(90deg,#C59B43 0%,#A87C25 100%)}
-#pStage .fg-photo{position:relative}
-#pStage .fg-photo img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center}
+#pStage .fg-photo{position:relative;background:#F2EDE0;border:1px solid var(--hair);border-radius:22px;box-shadow:var(--sh-2);overflow:hidden}
+#pStage .fg-photo img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;
+  border:0;border-radius:0;box-shadow:none;background:transparent}
 #pStage .fp-pause{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
   background:rgba(242,236,224,.95);border-radius:22px;border:1px solid var(--hair);text-align:center;padding:16px}
 #pStage .fp-pause b{font-family:var(--serif);font-size:25px;color:var(--forest);letter-spacing:-.02em}
@@ -2254,8 +2255,7 @@ GAMES.follow={
         '<div class="fs-wrap">'+
           '<span class="fs-badge">오늘의 손가락 체조</span>'+
           '<h2 class="fs-title">몇 번 따라해 볼까요?</h2>'+
-          '<p class="fs-desc">화면 속 손 모양을 보며 천천히 따라 하시면 돼요.<br>'+
-            '동작마다 안내 음성이 나오고, 8초 뒤에 저절로 넘어가요.</p>'+
+          '<p class="fs-desc">손 모양을 보며 천천히 따라 하세요.<br>8초마다 저절로 넘어가요.</p>'+
           '<div class="fs-opts">'+opts+'</div>'+
           '<p class="fs-note">손이 불편하시면 2회부터 천천히 해 보세요.</p>'+
         '</div>';
