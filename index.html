@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  기억 정원 · v3.6 (진짜 피아노 건반 · 여성 손 6동작 · 2/5회 자동 넘김 손가락 체조 · 타입캐스트 여성 음성)  (단일 파일 · Vanilla HTML/CSS/JS · 외부 CDN 없음, 오프라인 실행)
+  기억 정원 · v3.7 (4×2 큰 피아노 건반 + 검은 건반 · 놀이 15가지 타입캐스트 안내 음성 · 앱 안 소리 크기)  (단일 파일 · Vanilla HTML/CSS/JS · 외부 CDN 없음, 오프라인 실행)
   · v3.2 풀스크린·대형 터치 계승 + 피아노 건반을 2줄(윗줄 도·레·미·파 / 아랫줄 솔·라·시·높은도) 패드형으로 재배치
   · v3.3: 게임 속 그림을 object-fit:contain으로 — 작은 화면(360×640)에서도 사진이 잘리지 않음
   · v3.4: 틀린 그림 찾기를 만화 SVG에서 제미니 실사 사진 3세트(한옥 다과상·햇살 거실·시골 장독대)로 교체,
@@ -15,6 +15,12 @@
           일시정지/계속하기·처음으로만 보조 버튼으로 둠
           ④ 타입캐스트(진희) 여성 안내 음성 10개(assets/audio/*.mp3)를 new Audio로 직접 재생(실패 시 speechSynthesis 폴백),
           홈에 인사 듣기 버튼과 타입캐스트 출처 표기 추가
+  · v3.7: ① 피아노 건반을 v3.5의 큼직한 4×2 두 줄(윗줄 도·레·미·파 / 아랫줄 솔·라·시·높은도)로 되돌리고,
+          각 줄 위쪽 경계(도–레·레–미 / 솔–라·라–시)에 입체 검은 건반(pointer-events:none)을 얹어 진짜 피아노처럼 보이게 함
+          ② 나머지 15가지 놀이에도 타입캐스트 여성 안내 음성(assets/audio/game_*.mp3 19개)을 시작·기억·질문 시점에 맞춰 자동 재생,
+          화면을 나가거나 새 안내가 나오면 이전 음성은 즉시 중단
+          ③ 앱 안 소리 크기(크게 100% · 보통 70% · 작게 35% · 끄기)를 홈과 놀이 상단에서 바꾸고 localStorage(mg_vol)에 저장,
+          타입캐스트 MP3·피아노/효과음·Web Speech 에 모두 즉시 적용
   · v3.1 노안·백내장 시인성 계승 + 놀이 화면을 화면 높이에 꽉 차게(글씨칸 축소, 보드·건반 확대)
   · 동요 피아노 8곡(학교종·나비야·고향의 봄·작은 별·산토끼·퐁당퐁당·비행기·따르릉 자전거) + 건반 높이 화면의 60% 이상
   · 디자인 토큰: 딥 포레스트 #1C4A38 · 웜 크림 #EDE6D8 · 미색 카드 #F9F4EA · 골드 #B8892F
@@ -29,7 +35,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1C4A38">
-<meta name="description" content="기억 정원 — 60~80대를 위한 기억력·인지능력 앱 v3.6">
+<meta name="description" content="기억 정원 — 60~80대를 위한 기억력·인지능력 앱 v3.7">
 <title>기억 정원</title>
 <style>
 /* ---------- 폰트 ---------- */
@@ -578,45 +584,53 @@ h1:focus{outline:none}
 .songbtn.on small{color:var(--gold-l)}
 
 @media (max-height:700px){
-  #pStage .key{font-size:clamp(17px,4.4vw,20px);padding-bottom:9px}
+  #pStage .key .solfa{font-size:clamp(20px,5.4vw,24px)}
   #pStage .key b{font-size:12px}
-  #pStage .keys{min-height:164px}
+  #pStage .keys{min-height:176px}
   #pStage .nota span{height:clamp(38px,6vh,46px);font-size:19px}
   #pStage .pkbtn{min-height:48px}
 }
 
 /* =====================================================================
-   v3.6 — 🎹 진짜 피아노 건반 (흰 건반 8개 한 줄 + 검은 건반 5개)
-   · 흰 건반은 세로로 길게(190~270px) 두어 아래쪽 넓은 면을 편하게 누릅니다.
-   · 검은 건반은 잘못 눌러 오답이 되지 않도록 pointer-events:none — 보기만 하는 입체 건반입니다.
+   v3.7 — 🎹 4×2 큰 건반(도·레·미·파 / 솔·라·시·높은도) + 검은 건반 오버레이
+   · v3.5의 큼직한 두 줄 건반 크기를 그대로 살리고, 각 줄 위쪽 경계에
+     입체 검은 건반을 얹어 진짜 피아노처럼 보이게 합니다.
+   · 검은 건반은 윗줄 도–레·레–미, 아랫줄 솔–라·라–시 경계에만 놓고,
+     높이는 건반 위쪽 36%까지만 내려옵니다. 계이름·번호는 38% 아래
+     가운데에 놓여 검은 건반과 절대 겹치지 않습니다.
+   · 검은 건반은 pointer-events:none — 눌러도 오답이 되지 않는 보기용입니다.
    ===================================================================== */
-#pStage .keys{display:block;position:relative;flex:1 1 auto;min-height:190px;max-height:270px;
-  margin:0 -5px;padding:0;border-radius:18px;overflow:hidden;
-  background:linear-gradient(180deg,#F4EDDD 0%,#E9DEC8 62%,#DCD0B5 100%);
+#pStage .keys{display:flex;flex-direction:column;gap:6px;padding:5px;margin:0 -5px;
+  border-radius:20px;flex:1 1 auto;height:auto;min-height:196px;max-height:372px;
+  background:linear-gradient(180deg,#F2EBDB 0%,#EBE2CE 48%,#E1D6BE 100%);
   border:var(--line);box-shadow:var(--sh-2)}
-#pStage .wkeys{position:absolute;inset:7px 7px 0;display:flex;gap:0;z-index:1}
-#pStage .key{position:relative;flex:1 1 0;min-width:0;width:auto;height:100%;padding:0 0 12px;margin:0;
-  border:1px solid #D9C9A8;border-bottom:4px solid #CDBB98;border-radius:2px 2px 11px 11px;
-  background:linear-gradient(180deg,#FFFEFA 0%,#FDF9EF 58%,#F3EAD6 100%);
-  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;
-  font-size:clamp(19px,5vw,23px);font-weight:800;color:var(--ink);letter-spacing:-.05em;line-height:1;
-  box-shadow:0 2px 0 rgba(206,189,158,.75), inset 0 2px 0 rgba(255,255,255,.95);
-  cursor:pointer;transition:background .1s ease,transform .06s ease,box-shadow .1s ease}
-#pStage .key+.key{margin-left:-1px}
-#pStage .key span{display:block}
-#pStage .key b{font-size:12.5px;font-weight:700;color:var(--ink-3);opacity:.55;letter-spacing:0;margin:0}
-#pStage .bkeys{position:absolute;left:7px;right:7px;top:7px;height:61%;z-index:2;pointer-events:none}
-#pStage .bkey{position:absolute;top:0;bottom:0;width:7.4%;transform:translateX(-50%);
-  border-radius:0 0 5px 5px;background:linear-gradient(180deg,#42524A 0%,#26332C 46%,#141F19 100%);
-  box-shadow:inset 0 2px 1px rgba(255,255,255,.22), inset -1px 0 2px rgba(0,0,0,.34), inset 1px 0 2px rgba(0,0,0,.34),
-    0 6px 9px -3px rgba(18,30,24,.55)}
-#pStage .bkey:after{content:'';position:absolute;left:14%;right:14%;bottom:6px;height:3px;border-radius:2px;background:rgba(255,255,255,.12)}
-#pStage .key.on{background:linear-gradient(180deg,#FCEBBE 0%,#F0D292 62%,#E3BF74 100%);
-  border-color:#C59B43;border-bottom-color:#B98F39;color:#4E3404;
-  box-shadow:inset 0 0 0 4px rgba(184,137,47,.34), inset 0 2px 0 rgba(255,255,255,.8), 0 0 26px rgba(197,155,67,.45);
-  transform:translateY(-3px)}
+#pStage .krow{position:relative;flex:1 1 0;min-height:0;display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#pStage .key{position:relative;display:block;width:auto;height:auto;min-width:0;min-height:0;padding:0;margin:0;
+  border:1px solid #DACAA9;border-bottom:5px solid #D3C3A2;border-radius:9px 9px 15px 15px;
+  background:linear-gradient(180deg,#FFFEFA 0%,#FDF8EC 60%,#EFE5CF 100%);
+  color:var(--ink);cursor:pointer;
+  box-shadow:0 3px 0 rgba(206,189,158,.9), inset 0 2px 0 rgba(255,255,255,.85);
+  transition:background .1s ease,transform .06s ease,box-shadow .1s ease}
+#pStage .klabel{position:absolute;left:2px;right:2px;top:38%;bottom:5px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+#pStage .key .solfa{display:block;font-size:clamp(27px,8vw,33px);font-weight:800;color:var(--ink);
+  letter-spacing:-.03em;line-height:1}
+#pStage .key b{font-size:13px;font-weight:700;color:var(--ink-3);opacity:.7;letter-spacing:0;margin:0;line-height:1.1}
+#pStage .bkeys{position:absolute;left:0;right:0;top:0;height:36%;z-index:3;pointer-events:none}
+#pStage .bkey{position:absolute;top:0;bottom:0;width:15%;transform:translateX(-50%);
+  border-radius:0 0 7px 7px;background:linear-gradient(180deg,#4E5C54 0%,#2B3831 44%,#131E18 100%);
+  box-shadow:inset 0 2px 1px rgba(255,255,255,.26), inset -1px 0 2px rgba(0,0,0,.36), inset 1px 0 2px rgba(0,0,0,.36),
+    0 8px 11px -4px rgba(18,30,24,.62)}
+#pStage .bkey:after{content:'';position:absolute;left:16%;right:16%;bottom:7px;height:4px;border-radius:2px;
+  background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.05))}
+#pStage .key.on{background:linear-gradient(180deg,#FDEFC7 0%,#F3D28C 58%,#E3BF74 100%);
+  border-color:#C59B43;border-bottom-color:#B98F39;
+  box-shadow:inset 0 0 0 4px rgba(184,137,47,.30), inset 0 2px 0 rgba(255,255,255,.7), 0 0 26px rgba(197,155,67,.45),
+    0 3px 0 #D6BE86;transform:translateY(-2px)}
+#pStage .key.on .solfa{color:#4E3404}
 #pStage .key.on b{color:#4E3404;opacity:.9}
-#pStage .key.hit{transform:translateY(4px);box-shadow:inset 0 3px 9px rgba(120,95,40,.25)}
+#pStage .key.hit{transform:translateY(3px);box-shadow:0 0 0 rgba(0,0,0,0), inset 0 3px 8px rgba(120,95,40,.20)}
 #pStage .key.ok{background:linear-gradient(180deg,#E8F2E1 0%,#D9E7CE 100%);border-color:#B2CBA4;border-bottom-color:#A0BD8E}
 
 /* =====================================================================
@@ -669,10 +683,36 @@ h1:focus{outline:none}
 .credit{font-size:14.5px;color:var(--ink-3);text-align:center;margin:6px 24px 0;letter-spacing:-.01em;line-height:1.4}
 .hero-bar .bar-acts{display:flex;align-items:center;gap:8px}
 
+/* v3.7 — 소리 크기 버튼 (홈 상단 · 놀이 상단) + 소리 크기 시트 */
+.hero-bar .btn.vbtn{flex:none;gap:5px;padding:0 11px;font-size:15.5px;font-weight:700}
+#s-play .ghead{gap:7px}
+#s-play .ghead h1{font-size:20px}
+#s-play .ghead .vbtn{width:42px;height:42px;min-height:42px;padding:0;border-radius:13px;flex:none;
+  background:var(--card);color:var(--forest);border:var(--line);box-shadow:var(--sh-1)}
+#s-play .ghead .vbtn .vtxt{display:none}
+.vbtn .vic{display:inline-flex;align-items:center;justify-content:center;flex:none}
+.vbtn[data-lvl="2"] .vic{opacity:.82}
+.vbtn[data-lvl="3"] .vic{opacity:.6}
+/* 좁은 폰(360폭): 제목이 잘리지 않게 납이도 표지를 잠시 감추고, 홈 소리 버튼은 아이콘만 */
+@media (max-width:379px){
+  #s-play .ghead .tag{display:none}
+  .hero-bar .btn.vbtn{width:44px;padding:0}
+  .hero-bar .btn.vbtn .vtxt{display:none}
+}
+.volgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.volopt{min-height:88px;border-radius:16px;border:var(--line);background:var(--card-2);cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px;
+  font-family:var(--serif);font-size:21px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.volopt small{font-family:var(--sans);font-size:14.5px;font-weight:600;color:var(--ink-2)}
+.volopt .vi{display:flex;color:var(--forest)}
+.volopt.on{background:linear-gradient(180deg,var(--forest-l),var(--forest));color:#fff;border-color:transparent}
+.volopt.on small{color:var(--gold-l)}
+.volopt.on .vi{color:var(--gold-l)}
+
 /* 짧은 화면(640 높이 안팎): 건반·글씨를 한 단계 줄여 한 화면에 담기게 */
 @media (max-height:700px){
-  #pStage .keys{min-height:168px;max-height:220px}
-  #pStage .key{font-size:clamp(16px,4.4vw,20px);padding-bottom:9px}
+  #pStage .keys{min-height:180px;max-height:250px}
+  #pStage .key .solfa{font-size:clamp(20px,5.4vw,24px)}
   #pStage .key b{font-size:11.5px}
   #pStage .fs-title{font-size:26px}
   #pStage .fs-opt{padding:12px 16px}
@@ -706,7 +746,9 @@ h1:focus{outline:none}
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-3.2v11.4l-4-3.2H4z"/><path d="M15.5 8.6a4.6 4.6 0 0 1 0 6.8"/><path d="M18.2 6.2a7.8 7.8 0 0 1 0 11.6"/></svg>
           인사 듣기
         </button>
-        <a class="btn ghost mini" href="#design" aria-label="디자인 규칙 보기">규칙</a>
+        <button class="btn ghost mini vbtn" id="bVol" data-vol="1" aria-label="소리 크기 보통 · 눌러서 바꾸기">
+          <span class="vic"></span><span class="vtxt">보통</span>
+        </button>
       </div>
     </div>
     <div class="txt">
@@ -781,6 +823,7 @@ h1:focus{outline:none}
   <div class="grow"></div>
   <p class="disclaimer"><b>인지 활동 보조용</b> · 치매 진단·치료·예방 효과를 보장하지 않습니다.</p>
   <p class="credit">이 콘텐츠의 목소리는 "타입캐스트"로 만들었어요. (typecast.ai/kr)</p>
+  <p class="credit" style="margin-top:2px"><a href="#design" style="color:inherit">디자인 규칙 보기 ›</a></p>
   <nav class="tabs" aria-label="주 메뉴" data-tabs="1"></nav>
 </section>
 
@@ -811,6 +854,7 @@ h1:focus{outline:none}
     </button>
     <h1 id="h-play">놀이</h1>
     <span class="tag" id="pTag">중</span>
+    <button class="btn vbtn" id="pVol" data-vol="1" aria-label="소리 크기 보통 · 눌러서 바꾸기"><span class="vic"></span><span class="vtxt">보통</span></button>
   </div>
   <div id="pCourse"></div>
   <p class="tip" id="pTip"></p>
@@ -854,7 +898,7 @@ h1:focus{outline:none}
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
     </a>
     <h1 id="h-design">디자인 규칙</h1>
-    <span class="tag">v3.6</span>
+    <span class="tag">v3.7</span>
   </div>
   <div class="dwrap" style="display:flex;flex-direction:column;gap:12px;margin-top:16px">
     <div class="dbox"><b>색 6가지</b><div class="dgrid" id="swatches"></div></div>
@@ -936,7 +980,27 @@ var AUD_TEXT={
   finger_06:'엄지와 새끼손가락 끝을 맞대어 보세요.',
   finger_next_round:'잘하셨어요! 한 번 더 따라해 볼까요?',
   finger_done:'참 잘하셨어요! 오늘 손가락 체조를 마쳤습니다.',
-  welcome:'안녕하세요, 기억 정원입니다. 오늘도 즐겁게 두뇌 운동을 시작해 볼까요?'
+  welcome:'안녕하세요, 기억 정원입니다. 오늘도 즐겁게 두뇌 운동을 시작해 볼까요?',
+  /* v3.7 — 놀이 15가지 안내 음성 (MP3를 못 틀 때 대신 읽어 줄 문장) */
+  game_spot:'위 그림과 아래 그림을 비교해 다른 곳을 찾아 눌러 보세요.',
+  game_match:'카드를 뒤집어 똑같은 그림 두 장을 찾아 보세요.',
+  game_missing_mem:'화면의 그림들을 잘 기억해 두세요.',
+  game_missing_ask:'방금 그림 중 어떤 그림이 사라졌나요?',
+  game_order_mem:'그림이 나오는 순서를 잘 기억해 두세요.',
+  game_order_ask:'방금 보신 순서대로 그림을 눌러 보세요.',
+  game_where_mem:'어느 자리에 어떤 그림이 있는지 잘 봐 두세요.',
+  game_where_ask:'방금 이 자리에 있던 그림은 무엇이었나요?',
+  game_added:'이번에 새로 들어온 그림은 무엇인가요?',
+  game_grocery_mem:'오늘 장볼 물건들을 잘 기억해 두세요.',
+  game_grocery_ask:'방금 보신 장볼 물건들을 모두 골라 보세요.',
+  game_count:'같은 그림이 모두 몇 개인지 세어 보세요.',
+  game_oldnew:'이 그림을 아까 보셨나요, 처음 보시나요?',
+  game_name:'이름에 맞는 그림을 골라 보세요.',
+  game_group:'같은 종류끼리 짝을 지어 보세요.',
+  game_piano:'불빛이 켜진 건반을 천천히 눌러 보세요.',
+  game_today:'오늘 날짜와 요일을 차근차근 맞혀 보세요.',
+  game_calc:'문제를 읽고 알맞은 숫자를 골라 보세요.',
+  game_word:'앞 글자에 이어지는 알맞은 낱말을 골라 보세요.'
 };
 function audEl(){
   if(AUD.el===null){
@@ -956,7 +1020,7 @@ function speakText(txt, cb){
     if(txt && window.speechSynthesis && window.SpeechSynthesisUtterance){
       window.speechSynthesis.cancel();
       var u=new SpeechSynthesisUtterance(txt);
-      u.lang='ko-KR'; u.rate=0.88; u.pitch=1; u.volume=1;
+      u.lang='ko-KR'; u.rate=0.88; u.pitch=1; u.volume=volVal();
       if(cb){ u.onend=function(){ cb('end'); }; u.onerror=function(){ cb('error'); }; }
       window.speechSynthesis.speak(u); ok=true;
     }
@@ -981,6 +1045,7 @@ function playAudio(name, cb){
   a.onerror=function(){ settle('error'); };
   try{
     a.pause(); a.src='assets/audio/'+name+'.mp3'; a.currentTime=0;
+    try{ a.volume=volVal(); }catch(e){}   /* v3.7 — 앱 안 소리 크기 */
     var p=a.play();
     if(p && p.catch) p.catch(function(){ settle('error'); });
   }catch(e){ settle('error'); }
@@ -990,6 +1055,7 @@ function pauseAudio(){ try{ var a=AUD.el; if(a && !a.paused) a.pause(); }catch(e
 function resumeAudio(){ try{ var a=AUD.el; if(a && a.paused && a.getAttribute('src')){ var p=a.play(); if(p&&p.catch) p.catch(function(){}); } }catch(e){} }
 /* 검증용 hook — 지금 틀고 있는 음성 */
 window.MG_audio=function(){ return { name:AUD.name, paused:AUD.el?AUD.el.paused:null,
+  vol:AUD.el?Math.round(AUD.el.volume*100)/100:null, master:volVal(), level:volLabel(),
   src:(AUD.el&&AUD.el.currentSrc)?AUD.el.currentSrc.replace(location.origin+'/',''):null,
   time:(AUD.el&&AUD.el.currentTime)?Math.round(AUD.el.currentTime*100)/100:0 }; };
 function store(k,v){
@@ -997,6 +1063,72 @@ function store(k,v){
     if(v===undefined){ var s=localStorage.getItem(k); return s?JSON.parse(s):null; }
     localStorage.setItem(k,JSON.stringify(v));
   }catch(e){ return null; }
+}
+
+/* =====================================================================
+   0-C. 앱 안 소리 크기 (v3.7)
+   크게 100% · 보통 70% · 작게 35% · 끄기 — 고른 값은 localStorage(mg_vol)에 저장되고
+   타입캐스트 MP3(Audio.volume) · 피아노·효과음(tone gain) · Web Speech(u.volume)에
+   바로 적용됩니다.
+   ===================================================================== */
+var VOLS=[
+  { n:'크게', v:1,    t:'100%' },
+  { n:'보통', v:0.7,  t:'70%'  },
+  { n:'작게', v:0.35, t:'35%'  },
+  { n:'끄기', v:0,    t:'무음'  }
+];
+function volSVG(waves, off){
+  var w = waves===2 ? '<path d="M15.2 8.4a4.8 4.8 0 0 1 0 7.2"/><path d="M17.9 5.8a8.2 8.2 0 0 1 0 12.4"/>'
+        : waves===1 ? '<path d="M15.4 8.8a4.4 4.4 0 0 1 0 6.4"/>'
+        : '';
+  var x = off ? '<path d="M15.6 9.4l4.6 5.2M20.2 9.4l-4.6 5.2"/>' : '';
+  return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
+    '<path d="M4 9.5h3l4-3.2v11.4l-4-3.2H4z"/>'+w+x+'</svg>';
+}
+/* 크게 · 보통 · 작게 · 끄기 순서의 아이콘 */
+var VOL_ICON=[volSVG(2,false), volSVG(1,false), volSVG(0,false), volSVG(0,true)];
+function volIdx(){
+  var s=store('mg_vol');
+  if(s===null || s===undefined) s=1;          /* 기본은 보통(70%) */
+  s=parseInt(s,10);
+  if(!(s>=0 && s<VOLS.length)) s=1;
+  return s;
+}
+function volVal(){ return VOLS[volIdx()].v; }
+function volLabel(){ return VOLS[volIdx()].n; }
+function paintVol(){
+  var i=volIdx();
+  Array.prototype.forEach.call(document.querySelectorAll('[data-vol]'), function(b){
+    var t=b.querySelector('.vtxt'); if(t) t.textContent=VOLS[i].n;
+    var ic=b.querySelector('.vic'); if(ic) ic.innerHTML=VOL_ICON[i];
+    b.setAttribute('data-lvl', String(i));
+    b.setAttribute('aria-label','소리 크기 '+VOLS[i].n+' · 눌러서 바꾸기');
+  });
+}
+function setVol(i){
+  i=parseInt(i,10); if(!(i>=0 && i<VOLS.length)) i=1;
+  store('mg_vol', i);
+  paintVol();
+  var a=AUD.el; if(a){ try{ a.volume=VOLS[i].v; }catch(e){} }   /* 지금 틀고 있는 음성에도 바로 */
+  if(VOLS[i].v===0) stopSpeech();                              /* 읽어 주던 말은 바로 끊습니다 */
+  say('소리를 '+VOLS[i].n+'로 바꿨어요.');
+}
+function openVolSheet(){
+  var body='<div class="volgrid">'+VOLS.map(function(x,i){
+    return '<button type="button" class="volopt'+(i===volIdx()?' on':'')+'" data-vpick="'+i+'">'+
+      '<span class="vi">'+VOL_ICON[i]+'</span><span class="vn">'+x.n+'</span><small>'+x.t+'</small></button>';
+  }).join('')+'</div>'+
+  '<p style="font-size:16px;color:var(--ink-2);text-align:center;margin:2px 0 0">고른 소리 크기는 다음에도 그대로 기억해 둘게요</p>';
+  modal('소리 크기', body, [{label:'닫기'}]);
+  Array.prototype.forEach.call(document.querySelectorAll('#mBody [data-vpick]'), function(b){
+    b.onclick=function(){
+      setVol(b.getAttribute('data-vpick'));
+      var now=volIdx();
+      Array.prototype.forEach.call(document.querySelectorAll('#mBody .volopt'), function(x){
+        x.classList.toggle('on', parseInt(x.getAttribute('data-vpick'),10)===now);
+      });
+    };
+  });
 }
 function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
 function pickN(a,n){ return shuffle(a).slice(0,n); }
@@ -1318,6 +1450,10 @@ $('bWelcome').onclick=function(){
 };
 $('bDateQuiz').onclick=function(){ openGame('datequiz'); };
 
+/* v3.7 — 소리 크기 버튼: 홈 상단·놀이 상단 모두 같은 시트를 엽니다 */
+paintVol();
+['bVol','pVol'].forEach(function(id){ var b=$(id); if(b) b.onclick=openVolSheet; });
+
 /* =====================================================================
    9. 플레이 셸 · API
    ===================================================================== */
@@ -1617,12 +1753,13 @@ function audio(){
   return AC;
 }
 function tone(freq, dur, vol){
+  var mv=volVal(); if(!(mv>0)) return;     /* v3.7 — 소리 크기 '끄기'면 조용히 */
   var c=audio(); if(!c) return;
   try{
     var t=c.currentTime, g=c.createGain();
     var d=dur||1.5;
     g.gain.setValueAtTime(0.0001,t);
-    g.gain.linearRampToValueAtTime(vol||0.3,t+0.012);
+    g.gain.linearRampToValueAtTime((vol||0.3)*mv,t+0.012);
     g.gain.exponentialRampToValueAtTime(0.0006,t+d);
     var f=c.createBiquadFilter(); f.type='lowpass'; f.frequency.value=4200; f.Q.value=0.4;
     g.connect(f); f.connect(c.destination);
@@ -1634,12 +1771,13 @@ function tone(freq, dur, vol){
   }catch(e){}
 }
 function blip(good){
+  var mv=volVal(); if(!(mv>0)) return;     /* v3.7 — 소리 크기 반영 */
   var c=audio(); if(!c) return;
   try{
     var t=c.currentTime, o=c.createOscillator(), g=c.createGain();
     o.type='sine'; o.frequency.setValueAtTime(good?880:420,t);
     if(good) o.frequency.exponentialRampToValueAtTime(1240,t+0.12);
-    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.18,t+0.01);
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.18*mv,t+0.01);
     g.gain.exponentialRampToValueAtTime(0.0005,t+0.28);
     o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+0.3);
   }catch(e){}
@@ -1699,6 +1837,20 @@ GAMES.piano={
     function light(n,on){ var k=api.stage.querySelector('.key[data-n="'+n+'"]'); if(k) k.classList.toggle('on',on); }
     function clearLights(){ Array.prototype.forEach.call(api.stage.querySelectorAll('.key'), function(k){ k.classList.remove('on','ok'); }); }
 
+    function keyBtn(i){
+      var s=SOLFA[i], isHigh=(i===7);
+      return '<button type="button" class="key" data-n="'+(i+1)+'" aria-label="'+(isHigh?'높은 도':s)+' 건반">'+
+        '<span class="klabel"><span class="solfa">'+s+'</span><b>'+(i+1)+'</b></span></button>';
+    }
+    /* v3.7 — 한 줄에 4개 큰 건반 + 그 줄의 검은 건반 2개(계이름과 겹치지 않는 위쪽 36%) */
+    function krowHTML(from){
+      return '<div class="krow">'+[0,1,2,3].map(function(j){ return keyBtn(from+j); }).join('')+
+        '<div class="bkeys" aria-hidden="true">'+
+          '<i class="bkey" style="left:calc(25% - 1.5px)"></i>'+
+          '<i class="bkey" style="left:50%"></i>'+
+        '</div></div>';
+    }
+
     function renderShell(){
       api.stage.innerHTML =
         '<div class="piano-top"><div class="pkrow">'+
@@ -1706,16 +1858,7 @@ GAMES.piano={
           '<button type="button" class="pkbtn" id="pbStage"><span class="k">단계</span><span class="v" id="pbStageV">'+(st.stage===1?'1단계':'2단계')+'</span>'+ICON.chev+'</button>'+
         '</div><div class="nota" id="nota"></div></div>'+
         '<div class="pline"><span class="pg" id="pprog">0 / 0</span><span class="pt" id="pprompt"></span></div>'+
-        '<div class="keys" id="keys">'+
-          '<div class="wkeys">'+SOLFA.map(function(s,i){
-            var isHigh = (i===7);
-            return '<button type="button" class="key" data-n="'+(i+1)+'" aria-label="'+(isHigh?'높은 도':s)+' 건반">'+
-              '<span>'+s+'</span><b>'+(i+1)+'</b></button>';
-          }).join('')+'</div>'+
-          '<div class="bkeys" aria-hidden="true">'+[12.5,25,50,62.5,75].map(function(p){
-            return '<i class="bkey" style="left:'+p+'%"></i>';
-          }).join('')+'</div>'+
-        '</div>'+
+        '<div class="keys" id="keys">'+krowHTML(0)+krowHTML(4)+'</div>'+
         '<div class="pianofoot">'+
           '<button class="btn quiet" id="pbListen">'+ICON.replay+' 다시 듣기</button>'+
           '<button class="btn quiet" id="pbReset">'+ICON.shuffle+' 처음부터</button>'+
@@ -1730,6 +1873,7 @@ GAMES.piano={
       el('pbListen').onclick=listenAgain;
       el('pbReset').onclick=function(){ st.misses=0; startRun(); };
       startRun();
+      playAudio('game_piano');   /* v3.7 — 연주를 시작할 때 한 번만 가볍게 */
     }
 
     function openSongSheet(){
@@ -2068,6 +2212,7 @@ GAMES.spot={
       }
     }
     api.tip('두 그림을 비교해 다른 곳 3곳을 찾아 눌러 주세요. 아래 그림을 누르면 돼요.');
+    playAudio('game_spot');
     render();
     api.foot([{label:'처음부터', icon:ICON.shuffle, fn:function(){ si=0; found=[]; misses=0; locked=false; render(); }},
               {label:'그만하기', icon:ICON.stop, fn:function(){ if(CO.on) askEndCourse(); else location.hash='#games'; }}]);
@@ -2187,6 +2332,7 @@ GAMES.match={
       '<div class="board" id="mboard" role="grid" aria-label="카드 '+(cfg.pairs*2)+'장"></div>';
     $('pStats').style.display='none';
     api.tip('똑같은 그림 두 장을 차례로 눌러 주세요.'+(cfg.limit?' 상 난이도는 100초 안에 찾아요.':''));
+    playAudio('game_match');
     api.foot([
       {label:'힌트', icon:ICON.hint, fn:useHint},
       {label:'다시 섞기', icon:ICON.shuffle, fn:function(){ newGame(); say('카드를 새로 섞었어요.'); }},
@@ -2468,9 +2614,11 @@ GAMES.missing={
       api.stage.innerHTML='<div class="prompt">그림을 잘 보세요<small>잠시 뒤 하나가 사라져요</small></div>'+
         '<div '+gridStyle(N)+'>'+set.map(function(k){ return photo(k); }).join('')+'</div>';
       fitGrids(api.stage);
+      playAudio('game_missing_mem');
       api.after(function(){
         api.stage.innerHTML='<div class="prompt">어떤 그림이 사라졌나요?<small>아래에서 하나를 골라 주세요</small></div>'+
           '<div class="opts">'+opts.map(function(k){ return optPhotoBtn(k); }).join('')+'</div>';
+        playAudio('game_missing_ask');
         bindOpts(function(el,k){
           var ok = k===missing;
           el.classList.add(ok?'ok':'no');
@@ -2514,6 +2662,7 @@ GAMES.order={
       api.stats([['문제',(r+1)+'/'+rounds],['차례','0/'+len],['실수','0']]);
       api.stage.innerHTML='<div class="prompt">차례를 잘 보세요<small>그림이 하나씩 나와요</small></div>'+
         '<div id="bigFrame" class="center" style="flex:1;min-height:0"></div>';
+      playAudio('game_order_mem');
       playNext();
     }
     function playNext(){
@@ -2529,6 +2678,7 @@ GAMES.order={
         '<div class="pdots" id="odots">'+seq.map(function(_,i){ return '<i class="'+(i===0?'now':'')+'"></i>'; }).join('')+'</div>'+
         '<div '+gridStyle(len)+'>'+shuffle(seq).map(function(k){ return '<button type="button" class="opt" data-k="'+k+'"><span class="ph">'+cardImg(k)+'</span><span class="lb">'+NAMES[k]+'</span></button>'; }).join('')+'</div>';
       fitGrids(api.stage);
+      playAudio('game_order_ask');
       paintDots();
       api.stage.querySelectorAll('.opt').forEach(function(b){
         b.onclick=function(){
@@ -2589,6 +2739,7 @@ GAMES.place={
       api.stage.innerHTML='<div class="prompt">그림의 자리를 잘 보세요<small>잠시 뒤 모두 가려져요</small></div>'+
         '<div class="grid" id="pgrid" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>';
       paint(true);
+      playAudio('game_where_mem');
       api.after(function(){
         locked=false; askNext();
       }, showMs);
@@ -2613,6 +2764,7 @@ GAMES.place={
       var k=items[askIdx];
       api.stage.innerHTML='<div class="prompt">‘'+NAMES[k]+'’이 있던 자리를 눌러 주세요<small>'+(askIdx+1)+' / '+n+'</small></div>'+
         '<div class="grid" id="pgrid" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>';
+      if(askIdx===0) playAudio('game_where_ask');   /* 자리 묻기 안내는 첫 문제에서 한 번 */
       paintTarget(k);
     }
     function paintTarget(k){
@@ -2675,6 +2827,7 @@ GAMES.novel={
         var all=shuffle(base.concat([fresh]));
         api.stage.innerHTML='<div class="prompt">처음에 없던 그림은?<small>새로 나온 그림 하나를 골라 주세요</small></div>'+
           '<div class="opts">'+all.map(function(k){ return optPhotoBtn(k); }).join('')+'</div>';
+        playAudio('game_added');
         api.stage.querySelectorAll('.opt').forEach(function(b){
           b.onclick=function(){
             api.stage.querySelectorAll('.opt').forEach(function(x){ x.disabled=true; });
@@ -2719,12 +2872,14 @@ GAMES.shopping={
         '<div '+gridStyle(listN)+'>'+list.map(function(k){ return photo(k); }).join('')+'</div>'+
         '<p class="note">그림과 이름을 함께 기억해 보세요</p>';
       fitGrids(api.stage);
+      playAudio('game_grocery_mem');
       api.after(show, showMs);
     }
     function show(){
       done=false; sel={}; hits=0; wrongs=0;
       api.stage.innerHTML='<div class="prompt">살 물건을 모두 골라 주세요<small>다 고르면 아래 ‘고르기 완료’를 눌러요</small></div>'+
         '<div class="opts'+(gridN>6?' g3':'')+'">'+pool.map(function(k){ return '<button type="button" class="opt" data-k="'+k+'"><span class="ph">'+cardImg(k)+'</span><span class="lb">'+NAMES[k]+'</span><span class="tick">'+ICON.check+'</span></button>'; }).join('')+'</div>';
+      playAudio('game_grocery_ask');
       api.stage.querySelectorAll('.opt').forEach(function(b){
         b.onclick=function(){
           if(done) return;
@@ -2773,6 +2928,7 @@ GAMES.count={
     var take=makeBag(KEYS);   /* 문제마다 그림이 겹치지 않게 고르게 나눠 씁니다 */
     api.tip('그림이 몇 개였는지 세어 보세요.');
     api.stats([['문제','1/'+rounds],['맞힌 수','0'],['난이도',api.diff]]);
+    playAudio('game_count');
     function round(){
       var n=range[0]+Math.floor(Math.random()*(range[1]-range[0]+1));
       var set=take(n);
@@ -2825,6 +2981,7 @@ GAMES.recall={
     api.tip('방금 본 그림을 네 장 중에서 찾아 주세요.');
     api.stats([['문제','1/'+rounds],['맞힌 수','0'],['난이도',api.diff]]);
     function round(){
+      if(r===0) playAudio('game_oldnew');   /* 첫 문제에서만 안내 음성 */
       var k=take(1)[0];
       var others=pickN(KEYS.filter(function(x){ return x!==k; }),3);
       api.stage.innerHTML='<div class="prompt">이 그림을 기억하세요<small>곧 사라져요</small></div>'+
@@ -2867,6 +3024,7 @@ GAMES.namepic={
     api.tip('글자로 나온 이름에 맞는 그림을 골라 주세요.');
     api.stats([['문제','1/'+rounds],['맞힌 수','0'],['난이도',api.diff]]);
     function round(){
+      if(r===0) playAudio('game_name');     /* 첫 문제에서만 안내 음성 */
       var k=take(1)[0];
       var others=pickN(KEYS.filter(function(x){ return x!==k; }),3);
       api.stage.innerHTML='<div class="prompt">‘'+NAMES[k]+'’ 그림을 찾아 주세요<small>이름을 소리 내어 읽어 보세요</small></div>'+
@@ -2903,6 +3061,7 @@ GAMES.category={
     var rounds=2, r=0, score=0, target=2;
     api.tip('같은 종류의 그림을 모두 골라 주세요.');
     api.stats([['문제','1/'+rounds],['맞힌 수','0'],['난이도',api.diff]]);
+    playAudio('game_group');
     function round(){
       var t = api.diff==='상'?3:2;
       var cats=['food','plant','animal','thing'];
@@ -2957,6 +3116,7 @@ GAMES.datequiz={
     var d=new Date(), q=0, correct=0;
     api.tip('오늘의 날짜와 요일을 맞혀 보세요.');
     api.stats([['문제','1/2'],['맞힌 수','0'],['날짜 퀴즈','2문제']]);
+    playAudio('game_today');
     function q1(){
       q=0;
       var opts=shuffle([
@@ -3039,6 +3199,7 @@ GAMES.numbers={
     var rounds=5, r=0, correct=0;
     api.tip('천천히 계산해 보세요. 손가락으로 세어도 괜찮아요.');
     api.stats([['문제','1/'+rounds],['맞힌 수','0'],['난이도',api.diff]]);
+    playAudio('game_calc');
     function round(){
       var Q=numQ(api.diff);
       var set=[Q.ans];
@@ -3113,6 +3274,7 @@ GAMES.words={
     var rounds=5, r=0, correct=0;
     api.tip('낱말을 소리 내어 읽고, 알맞은 낱말을 골라 주세요.');
     api.stats([['문제','1/'+rounds],['맞힌 수','0'],['난이도',api.diff]]);
+    playAudio('game_word');
     function round(){
       var Q=wordQ(api.diff);
       api.stage.innerHTML='<div class="prompt">'+Q.q+'</div>'+
