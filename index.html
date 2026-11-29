@@ -806,6 +806,8 @@ h1:focus{outline:none}
 var $ = function(id){ return document.getElementById(id); };
 var live = $('live');
 function say(t){ live.textContent=''; setTimeout(function(){ live.textContent=t; },40); }
+/* v3.5 — 화면을 벗어나면 읽던 안내 음성을 바로 멈춥니다 */
+function stopSpeech(){ try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){} }
 function store(k,v){
   try{
     if(v===undefined){ var s=localStorage.getItem(k); return s?JSON.parse(s):null; }
@@ -968,6 +970,7 @@ function route(){
   if(r.indexOf('play')===0) r='play';
   if(ROUTES.indexOf(r)<0) r='home';
   if(r==='play' && !CUR){ location.hash='#games'; return; }
+  if(r!=='play') stopSpeech();
   if(r!=='play' && CUR && CUR.api){ CUR.api.kill(); CUR=null; }
   if(r!=='play' && r!=='result' && CO.on){ stopCourse(true); }
   showScreen(r);
@@ -1164,6 +1167,7 @@ function openGame(id){
   var m=meta(id), g=GAMES[id];
   if(!m || !g){ location.hash='#games'; return; }
   if(CUR && CUR.api) CUR.api.kill();
+  stopSpeech();
   CUR={ id:id, api:null };
   showScreen('play');
   $('h-play').textContent=m.name;
@@ -2014,7 +2018,7 @@ GAMES.follow={
     api.tip('사진 속 손 모양을 그대로 따라 해 보세요. 잘 안 되어도 괜찮아요.');
     api.stats([['동작','1/'+total],['남은 동작',(total-1)+'개'],['난이도',api.diff]]);
 
-    function stopVoice(){ try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){} }
+    function stopVoice(){ stopSpeech(); }
 
     function speakStep(){
       var st=FINGER_STEPS[seq[i]];
@@ -2105,6 +2109,7 @@ function fitPhotoGrid(g){
   g.style.gridTemplateColumns='repeat('+best.cols+','+size+'px)';
   g.style.gridAutoRows=size+'px';
   var last=g.lastElementChild;
+  if(last){ last.style.gridColumn=''; last.style.width=''; last.style.justifySelf=''; }
   if(n>2 && n%best.cols===1 && last){
     last.style.gridColumn='1 / -1'; last.style.width=size+'px'; last.style.justifySelf='center';
   }
@@ -2112,6 +2117,9 @@ function fitPhotoGrid(g){
 function fitGrids(root){
   (root||document).querySelectorAll('.pgrid').forEach(function(g){ fitPhotoGrid(g); });
 }
+/* 화면이 돌아가거나 창 크기가 바뀌면 격자를 다시 맞춥니다 */
+window.addEventListener('resize', function(){ try{ fitGrids($('pStage')); }catch(e){} });
+window.addEventListener('orientationchange', function(){ setTimeout(function(){ try{ fitGrids($('pStage')); }catch(e){} },350); });
 
 GAMES.missing={
   play:function(api){
