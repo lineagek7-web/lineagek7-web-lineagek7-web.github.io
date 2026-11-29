@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <!--
-  기억 정원 · v3.3 (피아노 건반 2줄 4×2 대형 패드 + 그림 잘림 방지)  (단일 파일 · Vanilla HTML/CSS/JS · 외부 CDN 없음, 오프라인 실행)
+  기억 정원 · v3.4 (틀린 그림 찾기 실사 사진 3세트 + 피아노 2줄 건반)  (단일 파일 · Vanilla HTML/CSS/JS · 외부 CDN 없음, 오프라인 실행)
   · v3.2 풀스크린·대형 터치 계승 + 피아노 건반을 2줄(윗줄 도·레·미·파 / 아랫줄 솔·라·시·높은도) 패드형으로 재배치
   · v3.3: 게임 속 그림을 object-fit:contain으로 — 작은 화면(360×640)에서도 사진이 잘리지 않음
+  · v3.4: 틀린 그림 찾기를 만화 SVG에서 제미니 실사 사진 3세트(한옥 다과상·햇살 거실·시골 장독대)로 교체,
+          같은 사진을 3곳만 고쳐 만든 짝과 정확한 % 좌표(assets/diff_scenes.json) 사용
   · v3.1 노안·백내장 시인성 계승 + 놀이 화면을 화면 높이에 꽉 차게(글씨칸 축소, 보드·건반 확대)
   · 동요 피아노 8곡(학교종·나비야·고향의 봄·작은 별·산토끼·퐁당퐁당·비행기·따르릉 자전거) + 건반 높이 화면의 60% 이상
   · 디자인 토큰: 딥 포레스트 #1C4A38 · 웜 크림 #EDE6D8 · 미색 카드 #F9F4EA · 골드 #B8892F
@@ -17,7 +19,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1C4A38">
-<meta name="description" content="기억 정원 — 60~80대를 위한 기억력·인지능력 앱 v3.3">
+<meta name="description" content="기억 정원 — 60~80대를 위한 기억력·인지능력 앱 v3.4">
 <title>기억 정원</title>
 <style>
 /* ---------- 폰트 ---------- */
@@ -443,6 +445,10 @@ h1:focus{outline:none}
 .scenes{display:flex;flex-direction:column;gap:7px;flex:1 1 auto;min-height:0}
 .scene{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;background:var(--card-2)}
 .scene svg{width:100%;height:auto;max-height:100%;display:block}
+.scene .pwrap{position:relative;display:inline-block;line-height:0;max-width:100%;max-height:100%}
+.scene .pwrap img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+.dring{position:absolute;transform:translate(-50%,-50%);box-sizing:border-box;border:3px solid #C59B43;
+  border-radius:50%;background:rgba(197,155,67,.16);box-shadow:0 0 0 2px rgba(255,255,255,.55);pointer-events:none;z-index:3}
 
 /* --- 🎹 동요 피아노: 건반이 화면의 60% 이상 --- */
 #pStage .piano-top{display:flex;flex-direction:column;gap:7px;flex:0 0 auto;margin-top:auto}
@@ -697,7 +703,7 @@ h1:focus{outline:none}
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
     </a>
     <h1 id="h-design">디자인 규칙</h1>
-    <span class="tag">v3.3</span>
+    <span class="tag">v3.4</span>
   </div>
   <div class="dwrap" style="display:flex;flex-direction:column;gap:12px;margin-top:16px">
     <div class="dbox"><b>색 6가지</b><div class="dgrid" id="swatches"></div></div>
@@ -993,7 +999,7 @@ function thumbHTML(id){
     case 'match':
       return '<span class="th"><span class="full"><img src="assets/thumb_match.jpg" alt="" draggable="false"></span></span>';
     case 'spot':
-      return '<span class="th"><span class="full">'+sceneSVG('garden',1,true)+'</span></span>';
+      return '<span class="th"><span class="full"><img src="assets/diff_01_hanok.jpg" alt="" draggable="false"></span></span>';
     case 'missing':
       return '<span class="th"><span class="r3"><span>'+im('orange')+'</span><span>'+im('apple')+'</span><span class="slot"></span></span></span>';
     case 'order':
@@ -1726,53 +1732,53 @@ function sceneSVG(name, v, thumb){
     def.fn(v)+'</svg>';
 }
 
+var DIFF_SCENES=[
+  {id:'hanok', title:'한옥 다과상', a:'assets/diff_01_hanok.jpg', b:'assets/diff_01_hanok_b.jpg',
+   spots:[[47.9,21.1,6.0],[68.6,23.4,7.0],[84.0,30.1,6.5]]},
+  {id:'living', title:'햇살 드는 거실', a:'assets/diff_02_livingroom.jpg', b:'assets/diff_02_livingroom_b.jpg',
+   spots:[[11.2,9.4,8.5],[36.9,61.5,11.0],[87.8,45.9,9.0]]},
+  {id:'yard', title:'시골 마당', a:'assets/diff_03_courtyard.jpg', b:'assets/diff_03_courtyard_b.jpg',
+   spots:[[90.4,54.4,11.0],[22.0,50.0,12.0],[54.9,88.5,7.5]]}
+];
 GAMES.spot={
   play:function(api){
-    var order=['garden','table','living'];
-    var si=0, found=[], misses=0, locked=false, hits=0;
-    var R_BASE={ '하':40, '중':34, '상':28 };
-    function r(){ return R_BASE[api.diff]||34; }
-
-    function rings(scene, list){
-      return list.map(function(p){
-        return '<g pointer-events="none"><circle cx="'+p[0]+'" cy="'+p[1]+'" r="24" fill="rgba(197,155,67,.16)"/>'+
-          '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="24" fill="none" stroke="#C59B43" stroke-width="3"/>'+
-          '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="6" fill="#C59B43"/></g>';
+    var si=0, found=[], misses=0, locked=false;
+    function marks(){
+      var sc=DIFF_SCENES[si];
+      return found.map(function(i){
+        var p=sc.spots[i], sz=Math.round(p[2]*2*10)/10;
+        return '<i class="dring" style="left:'+p[0]+'%;top:'+p[1]+'%;width:'+sz+'%;padding-top:'+sz+'%"></i>';
       }).join('');
     }
     function render(){
-      var sc=order[si];
-      var pts=found.map(function(i){ return SCENE_SPOTS[sc][i]; });
+      var sc=DIFF_SCENES[si], mk=marks();
       api.stage.innerHTML=
         '<div class="scenes">'+
-          '<div class="scene"><span class="cap">원래 그림</span>'+sceneSVG(sc,0,false).replace('</svg>', rings(sc,pts)+'</svg>')+'</div>'+
-          '<div class="scene" id="sceneTap"><span class="cap">다른 그림</span>'+sceneSVG(sc,1,false).replace('</svg>', rings(sc,pts)+'</svg>')+'<span class="tap" id="tapArea"></span></div>'+
+          '<div class="scene"><span class="cap">원래 그림</span>'+
+            '<span class="pwrap"><img src="'+sc.a+'" alt="원래 그림" draggable="false">'+mk+'</span></div>'+
+          '<div class="scene" id="sceneTap"><span class="cap">다른 그림</span>'+
+            '<span class="pwrap"><img src="'+sc.b+'" alt="다른 그림" draggable="false">'+mk+'<span class="tap" id="tapArea"></span></span></div>'+
         '</div>';
-      api.stats([['그림', (si+1)+'/'+order.length],['찾은 곳', found.length+'/3'],['실수', misses]]);
-      var area=$('tapArea');
-      area.addEventListener('click', tap);
+      api.stats([['그림', (si+1)+'/'+DIFF_SCENES.length],['찾은 곳', found.length+'/3'],['실수', misses]]);
+      $('tapArea').addEventListener('click', tap);
     }
     function tap(e){
       if(locked || found.length>=3) return;
-      var box=$('sceneTap'), svg=box.querySelector('svg');
-      var rc=svg.getBoundingClientRect();
-      var vbw=320, vbh=292;
-      var sc=Math.min(rc.width/vbw, rc.height/vbh);
-      var ox=rc.left+(rc.width-vbw*sc)/2, oy=rc.top+(rc.height-vbh*sc)/2;
-      var x=(e.clientX-ox)/sc, y=(e.clientY-oy)/sc;
-      var scn=order[si], sp=SCENE_SPOTS[scn], hit=-1;
+      var box=$('sceneTap'), wrap=box.querySelector('.pwrap'), rc=wrap.getBoundingClientRect();
+      var x=e.clientX-rc.left, y=e.clientY-rc.top;
+      var sp=DIFF_SCENES[si].spots, hit=-1;
       for(var i=0;i<sp.length;i++){
         if(found.indexOf(i)>=0) continue;
-        var d=Math.sqrt(Math.pow(x-sp[i][0],2)+Math.pow(y-sp[i][1],2));
-        if(d<=r()){ hit=i; break; }
+        var sx=sp[i][0]/100*rc.width, sy=sp[i][1]/100*rc.height, rr=sp[i][2]/100*rc.width;
+        if(Math.sqrt(Math.pow(x-sx,2)+Math.pow(y-sy,2))<=rr){ hit=i; break; }
       }
       if(hit>=0){
-        found.push(hit); hits++; blip(true);
+        found.push(hit); blip(true);
         say('찾았어요. '+found.length+'곳.');
         render();
         if(found.length>=3){
           locked=true;
-          if(si+1<order.length){
+          if(si+1<DIFF_SCENES.length){
             api.say('이 그림을 다 찾았어요. 다음 그림으로 넘어가요.');
             api.after(function(){ si++; found=[]; locked=false; render(); }, 900);
           } else {
@@ -1786,11 +1792,11 @@ GAMES.spot={
       } else {
         misses++; blip(false);
         var m=document.createElement('span'); m.className='missx';
-        var px=(e.clientX-box.getBoundingClientRect().left), py=(e.clientY-box.getBoundingClientRect().top);
-        m.style.left=px+'px'; m.style.top=py+'px';
+        var br=box.getBoundingClientRect();
+        m.style.left=(e.clientX-br.left)+'px'; m.style.top=(e.clientY-br.top)+'px';
         m.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B7A63" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
         box.appendChild(m); api.after(function(){ if(m.parentNode) m.parentNode.removeChild(m); },1000);
-        api.stats([['그림', (si+1)+'/'+order.length],['찾은 곳', found.length+'/3'],['실수', misses]]);
+        api.stats([['그림', (si+1)+'/'+DIFF_SCENES.length],['찾은 곳', found.length+'/3'],['실수', misses]]);
         say('여기는 같아요. 다른 곳을 찾아보세요.');
       }
     }

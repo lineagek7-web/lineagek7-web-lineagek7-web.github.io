@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "note": "x,y는 이미지 좌상단 기준 %(0~100), r은 가로 대비 반경 %",
+  "scenes": [
+    {
+      "id": "hanok_tea",
+      "title": "한옥 툇마루 다과상",
+      "file": "assets/diff_01_hanok.jpg",
+      "file_diff": "assets/diff_01_hanok_b.jpg",
+      "size": [
+        1200,
+        900
+      ],
+      "spots": [
+        {
+          "x": 47.9,
+          "y": 21.1,
+          "r": 6.0,
+          "label": "찻잔 색 (흰색 → 청자색)"
+        },
+        {
+          "x": 68.6,
+          "y": 23.4,
+          "r": 7.0,
+          "label": "주전자 차 색 (호박색 → 연한 녹차색)"
+        },
+        {
+          "x": 84.0,
+          "y": 30.1,
+          "r": 6.5,
+          "label": "놋그릇 → 흰 사기그릇"
+        }
+      ]
+    },
+    {
+      "id": "livingroom",
+      "title": "햇살 드는 거실",
+      "file": "assets/diff_02_livingroom.jpg",
+      "file_diff": "assets/diff_02_livingroom_b.jpg",
+      "size": [
+        1200,
+        900
+      ],
+      "spots": [
+        {
+          "x": 11.2,
+          "y": 9.4,
+          "r": 8.5,
+          "label": "벽시계 바늘 위치 (10시 10분 → 1시 25분)"
+        },
+        {
+          "x": 36.9,
+          "y": 61.5,
+          "r": 11.0,
+          "label": "쿠션 색 (노란색 → 붉은색)"
+        },
+        {
+          "x": 87.8,
+          "y": 45.9,
+          "r": 9.0,
+          "label": "국화꽃 색 (분홍 → 진분홍)"
+        }
+      ]
+    },
+    {
+      "id": "courtyard",
+      "title": "시골 마당 장독대",
+      "file": "assets/diff_03_courtyard.jpg",
+      "file_diff": "assets/diff_03_courtyard_b.jpg",
+      "size": [
+        1200,
+        900
+      ],
+      "spots": [
+        {
+          "x": 90.4,
+          "y": 54.4,
+          "r": 11.0,
+          "label": "대문 색 (나무색 → 초록색)"
+        },
+        {
+          "x": 22.0,
+          "y": 50.0,
+          "r": 12.0,
+          "label": "코스모스 꽃 색 (분홍 → 주홍)"
+        },
+        {
+          "x": 54.9,
+          "y": 88.5,
+          "r": 7.5,
+          "label": "나무 양동이 없어짐"
+        }
+      ]
+    }
+  ]
+}
