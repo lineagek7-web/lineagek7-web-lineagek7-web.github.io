@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <!--
-  기억 정원 · v3.1 (노안·백내장 시인성 + 터치 화면 고정 패치)  (단일 파일 · Vanilla HTML/CSS/JS · 외부 CDN 없음, 오프라인 실행)
-  · v2 프리미엄 시니어 웰니스 디자인 계승 + 원조 앱 11가지 놀이 + 동요 피아노 + 생활 두뇌 3가지 = 15가지
+  기억 정원 · v3.2 (풀스크린 · 대형 터치 + 동요 8곡)  (단일 파일 · Vanilla HTML/CSS/JS · 외부 CDN 없음, 오프라인 실행)
+  · v3.1 노안·백내장 시인성 계승 + 놀이 화면을 화면 높이에 꽉 차게(글씨칸 축소, 보드·건반 확대)
+  · 동요 피아노 8곡(학교종·나비야·고향의 봄·작은 별·산토끼·퐁당퐁당·비행기·따르릉 자전거) + 건반 높이 화면의 60% 이상
   · 디자인 토큰: 딥 포레스트 #1C4A38 · 웜 크림 #EDE6D8 · 미색 카드 #F9F4EA · 골드 #B8892F
   · 흰 바탕 눈부심 제거(웜 크림 배경 + 미색 카드) / 본문 21px · 보조 17px · 제목 25~32px / 굵기 600~800
   · 확대·이탈 방지: viewport maximum-scale=1 · touch-action · gesturestart·핀치·더블탭 방지 리스너
@@ -14,7 +15,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1C4A38">
-<meta name="description" content="기억 정원 — 60~80대를 위한 기억력·인지능력 앱">
+<meta name="description" content="기억 정원 — 60~80대를 위한 기억력·인지능력 앱 v3.2">
 <title>기억 정원</title>
 <style>
 /* ---------- 폰트 ---------- */
@@ -388,6 +389,114 @@ h1:focus{outline:none}
 .ban{display:flex;gap:10px;align-items:flex-start;font-size:17.5px;color:var(--ink-2)}
 .ban .x{width:24px;height:24px;border-radius:12px;background:var(--sage);border:1.5px solid rgba(20,33,27,.10);flex:none;display:flex;align-items:center;justify-content:center;margin-top:1px}
 
+/* =====================================================================
+   v3.2 — 풀스크린 · 대형 터치 (어르신 손가락 기준)
+   · 놀이 화면은 100dvh 안에 고정, 위 글씨칸은 15% 이하로 줄이고
+     실제로 누르는 보드·건반·선택지를 남는 화면 전체로 키운다.
+   ===================================================================== */
+/* --- 놀이 화면: 화면 고정 --- */
+#s-play{height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;overflow:hidden}
+#s-play .ghead{padding:calc(5px + var(--safe-t)) 12px 0;gap:9px}
+#s-play .ghead h1{font-size:21px;line-height:1.16;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#s-play .btn-back{width:44px;height:44px;min-height:44px;border-radius:13px}
+#s-play .ghead .tag{font-size:13px;padding:3px 8px;letter-spacing:-.01em}
+#s-play .tip{display:none}
+#s-play .cbar{margin:5px 12px 0;padding:4px 10px;font-size:15px;border-radius:11px}
+#s-play .stats{margin:6px 12px 0;gap:6px}
+#s-play .stat{padding:3px 4px 4px;border-radius:12px}
+#s-play .stat small{font-size:13px;line-height:1.15}
+#s-play .stat b{font-size:19px}
+#s-play .stage{padding:6px 10px calc(8px + var(--safe-b));gap:7px;flex:1 1 auto;min-height:0;overflow:hidden}
+#s-play .gfoot{padding:8px 10px calc(8px + var(--safe-b));gap:8px}
+#s-play .gfoot .btn{min-height:58px;font-size:16px;flex-direction:column;gap:1px;padding:0 4px;border-radius:16px}
+#s-play .gfoot:empty{display:none}
+#s-play .prompt{font-size:21px;line-height:1.26;padding:1px 0 0;flex:none}
+#s-play .prompt small{font-size:15px;margin-top:2px}
+#s-play .note{font-size:15.5px}
+
+/* --- 사진 격자: 남는 높이를 가득 --- */
+.grid{display:grid;gap:8px;flex:1 1 auto;min-height:0;grid-auto-rows:minmax(0,1fr)}
+.grid>.photo{aspect-ratio:auto;height:100%;min-height:0;border-radius:18px}
+.grid>.photo .nm{font-size:17px;padding:6px 4px}
+.photo.q:after{font-size:44px}
+
+/* --- 선택 보기: 남는 높이를 가득 --- */
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:1 1 auto;min-height:0;grid-auto-rows:minmax(0,1fr)}
+.opts>*{height:100%;min-height:0}
+.opts>*:last-child:nth-child(odd){grid-column:1/-1}
+.opts .opt{border-radius:20px}
+.opts .opt .ph{display:block;aspect-ratio:auto;flex:1 1 auto;min-height:0;overflow:hidden}
+.opts .opt .lb{font-size:22px;padding:8px 4px 10px}
+.opts .opt.txt{font-size:34px;line-height:1.22;padding:10px 6px}
+.opts .opt.num{font-size:46px;line-height:1.1}
+.opts.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opts .opt .tick{width:30px;height:30px;border-radius:15px}
+
+/* --- 같은 그림 찾기: 카드가 화면을 가득 --- */
+.board{display:grid;gap:8px;align-content:stretch;flex:1 1 auto;min-height:0;grid-auto-rows:minmax(0,1fr)}
+.board .card-btn{aspect-ratio:auto;height:100%;min-height:0;border-radius:20px}
+.board .face{border-radius:20px}
+
+/* --- 틀린 그림 찾기: 두 장면이 세로를 나눠 가득 --- */
+.scenes{display:flex;flex-direction:column;gap:7px;flex:1 1 auto;min-height:0}
+.scene{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;background:var(--card-2)}
+.scene svg{width:100%;height:auto;max-height:100%;display:block}
+
+/* --- 🎹 동요 피아노: 건반이 화면의 60% 이상 --- */
+#pStage .piano-top{display:flex;flex-direction:column;gap:7px;flex:none}
+#pStage .pkrow{display:flex;gap:7px}
+#pStage .pkbtn{flex:1 1 0;min-width:0;min-height:54px;padding:0 8px;border-radius:15px;background:var(--card);
+  border:var(--line);box-shadow:var(--sh-1);display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;
+  font:inherit;color:var(--ink)}
+#pStage .pkbtn .k{font-size:13.5px;font-weight:700;color:var(--ink-2)}
+#pStage .pkbtn .v{font-family:var(--serif);font-size:20px;font-weight:700;color:var(--forest);letter-spacing:-.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pStage .pkbtn svg{flex:none;color:var(--ink-2)}
+#pStage .pkbtn:active{background:var(--sage)}
+#pStage .nota{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;min-height:0;padding:0;flex:none}
+#pStage .nota span{min-width:0;flex:0 1 auto;height:44px;padding:0 10px;border-radius:11px;font-size:19px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--hair);color:var(--ink-2)}
+#pStage .nota span.done{background:var(--sage);color:var(--forest);border-color:var(--sage-2)}
+#pStage .nota span.now{background:var(--gold);color:#fff;border-color:var(--gold);box-shadow:0 6px 14px -8px rgba(184,137,47,.9);transform:scale(1.06)}
+#pStage .pline{display:flex;align-items:center;gap:8px;flex:none;min-height:24px}
+#pStage .pline .pg{font-family:var(--serif);font-size:16px;font-weight:700;color:var(--forest);background:var(--sage);
+  border-radius:999px;padding:2px 10px;flex:none;letter-spacing:-.01em}
+#pStage .pline .pt{font-size:15.5px;font-weight:600;color:var(--ink-2);line-height:1.22;flex:1;min-width:0;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#pStage .pline .pt b{color:var(--forest)}
+#pStage .keys{display:flex;gap:3px;padding:4px;border-radius:16px;flex:1 1 auto;min-height:0;
+  background:linear-gradient(180deg,#F0E9D9,#E3D8C1);border:var(--line);box-shadow:var(--sh-2)}
+#pStage .key{flex:1 1 0;width:0;height:auto;min-width:0;border-radius:7px 7px 11px 11px;
+  background:linear-gradient(180deg,#FEFBF3 0%,#F6EFDD 68%,#EBE1C9 100%);
+  border:1px solid #D9C9A9;border-left:2px solid #D2C2A1;border-bottom-width:5px;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:22px;
+  font-size:clamp(21px,7vw,30px);font-weight:800;color:var(--ink-2);letter-spacing:-.03em;
+  box-shadow:0 3px 0 rgba(212,196,166,.95);cursor:pointer;transition:background .1s ease,transform .06s ease,box-shadow .1s ease}
+#pStage .key b{font-size:12.5px;font-weight:700;color:var(--ink-3);margin-top:2px;opacity:.8}
+#pStage .key.on{background:linear-gradient(180deg,#FBE9BC,#EBC97F);border-color:var(--gold);color:#63430A;
+  box-shadow:inset 0 0 0 4px rgba(184,137,47,.30),0 3px 0 #D6BE86;transform:translateY(-2px)}
+#pStage .key.on b{color:#63430A;opacity:1}
+#pStage .key.hit{transform:translateY(4px)}
+#pStage .key.ok{background:linear-gradient(180deg,#E2EDDB,#D2E1C8);border-color:#B2CBA4}
+#pStage .pianofoot{display:flex;gap:8px;flex:none}
+#pStage .pianofoot .btn{flex:1;min-height:50px;font-size:16px;border-radius:14px;gap:6px}
+
+/* 곡 고르기 시트 */
+.songgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.songbtn{min-height:68px;border-radius:16px;border:var(--line);background:var(--card-2);cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 6px;
+  font-family:var(--serif);font-size:20px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.songbtn small{font-family:var(--sans);font-size:13px;font-weight:600;color:var(--ink-2);
+  max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.songbtn.on{background:linear-gradient(180deg,var(--forest-l),var(--forest));color:#fff;border-color:transparent}
+.songbtn.on small{color:var(--gold-l)}
+
+@media (max-height:700px){
+  #pStage .key{font-size:clamp(19px,6vw,26px);padding-bottom:9px}
+  #pStage .nota span{height:38px;font-size:17px}
+  #pStage .pkbtn{min-height:48px}
+}
+
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;transition-duration:.001ms!important}
 }
@@ -556,7 +665,7 @@ h1:focus{outline:none}
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
     </a>
     <h1 id="h-design">디자인 규칙</h1>
-    <span class="tag">v3.1</span>
+    <span class="tag">v3.2</span>
   </div>
   <div class="dwrap" style="display:flex;flex-direction:column;gap:12px;margin-top:16px">
     <div class="dbox"><b>색 6가지</b><div class="dgrid" id="swatches"></div></div>
@@ -723,7 +832,8 @@ var ICON = {
   check:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   speaker:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3l4-3.2v11.4l-4-3.2H4z"/><path d="M15.5 8.6a4.6 4.6 0 0 1 0 6.8"/><path d="M18.2 6.2a7.8 7.8 0 0 1 0 11.6"/></svg>',
   replay:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 1 2.4 5.7"/><path d="M4 19v-4h4"/></svg>',
-  play:'<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10-6.8c.6-.4.6-1.3 0-1.7l-10-6.8C8.9 3.9 8 4.4 8 5.2Z"/></svg>'
+  play:'<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10-6.8c.6-.4.6-1.3 0-1.7l-10-6.8C8.9 3.9 8 4.4 8 5.2Z"/></svg>',
+  chev:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
 };
 
 /* =====================================================================
@@ -1242,164 +1352,183 @@ function blip(good){
    ===================================================================== */
 var PITCH=[261.63,293.66,329.63,349.23,392.00,440.00,493.88,523.25];
 var SOLFA=['도','레','미','파','솔','라','시','도'];
+/* 계이름은 동요 계이름 자료(계이름 모음 · 동요 악보 블로그 · 악기 활동지)로 확인했습니다.
+   1=도 … 8=높은 도.  산토끼 '깡충깡충'은 높은 도(8)입니다. */
 var SONGS={
-  school:{ name:'학교종', phrases:[[5,5,6,6,5,5,3],[5,5,3,3,2],[5,5,6,6,5,5,3],[5,3,2,3,1]],
-    lyric:'학교종이 땡땡땡 / 어서 모이자 / 선생님이 우리를 / 기다리신다' },
-  nabi:{ name:'나비야', phrases:[[5,3,3],[4,2,2],[1,2,3,4,5,5,5],[5,3,3,3],[4,2,2],[1,3,5,5],[3,3,3]],
-    lyric:'나비야 나비야 / 이리 날아 오너라 / 노랑나비 흰 나비 / 춤을 추며 오너라' },
-  home:{ name:'고향의 봄', phrases:[[5,5,3,4,5,6,6,5],[5,8,3,2,1,2],[3,3,2,2,1,2,1,6,6]],
-    lyric:'나의 살던 고향은 꽃피는 산골 / 복숭아꽃 살구꽃 아기 진달래 / 울긋불긋 꽃 대궐' }
+  school:{ name:'학교종', lyric:'학교종이 땡땡땡 어서 모이자',
+    phrases:[[5,5,6,6,5,5,3],[5,5,3,3,2],[5,5,6,6,5,5,3],[5,3,2,3,1]] },
+  nabi:{ name:'나비야', lyric:'나비야 나비야 이리 날아 오너라',
+    phrases:[[5,3,3],[4,2,2],[1,2,3,4,5,5,5],[5,3,3,3],[4,2,2],[1,3,5,5],[3,3,3]] },
+  home:{ name:'고향의 봄', lyric:'나의 살던 고향은 꽃피는 산골',
+    phrases:[[5,5,3,4,5,6,6,5],[5,8,3,2,1,2],[3,3,2,2,1,2,1,6,6],[5,5,5,3,2,1]] },
+  star:{ name:'작은 별', lyric:'반짝반짝 작은 별 아름답구나',
+    phrases:[[1,1,5,5,6,6,5],[4,4,3,3,2,2,1],[5,5,4,4,3,3,2],[5,5,4,4,3,3,2]] },
+  san:{ name:'산토끼', lyric:'산토끼 토끼야 어디로 가느냐',
+    phrases:[[5,3,3,5,3,1],[4,3,2,1,3,5],[8,5,8,5,8,5,3],[5,2,4,3,2,1]] },
+  pongdang:{ name:'퐁당퐁당', lyric:'퐁당퐁당 돌을 던지자',
+    phrases:[[1,2,3,3,1,3,5,6,5],[1,2,3,3,1,3,5,6,5],[6,5,3,6,5,3,2,2,1,2,3,5,5],[6,6,5,6,1,1,1,5,5,3,2,1]] },
+  bike:{ name:'비행기', lyric:'떳다떳다 비행기 날아라 날아라',
+    phrases:[[3,2,1,2,3,3,3,2,2,2,3,5,5],[3,2,1,2,3,3,3,2,2,3,2,1]] },
+  jalgeo:{ name:'따르릉 자전거', lyric:'따르릉 따르릉 비켜 나세요',
+    phrases:[[3,5,5,3,5,5,6,6,6,6,6],[5,5,5,5,4,4,4,4,3,3,3,3,3],[3,5,5,5,3,5,5,6,6,4,4,5],[4,4,4,4,3,3,3,3,2,2,5,5,1]] }
 };
-var SONG_ORDER=['school','nabi','home'];
+var SONG_ORDER=['school','nabi','home','star','san','pongdang','bike','jalgeo'];
+var STAGE_NAME={1:'불빛 보고 치기',2:'듣고 기억해 치기'};
 function phraseCount(song, diff){ var n=SONGS[song].phrases.length; return diff==='하'?Math.min(2,n):(diff==='중'?Math.min(3,n):n); }
 
 GAMES.piano={
   play:function(api){
     var st={ song:'school', stage:1, segs:[], si:0, seg:null, idx:0, misses:0, total:0, done:0, locked:false, playing:false };
-    api.tip('안내 불빛이 켜지는 건반을 차례로 눌러 주세요. 소리를 켜 두면 더 좋아요.');
+    var token=0;   /* 곡·단계를 바꾸면 이전 연주 예약(따라 치기 소리)을 모두 버립니다 */
 
-    function noteName(n){ return SOLFA[n-1] + (n===8?'(높은)':''); }
-
-    function buildSegs(){
-      var p=SONGS[st.song].phrases.slice(0, phraseCount(st.song, api.diff));
-      st.segs=p.slice();
+    function build(){
+      st.segs=SONGS[st.song].phrases.slice(0, phraseCount(st.song, api.diff));
       st.total=st.segs.reduce(function(a,s){ return a+s.length; },0);
       st.done=0; st.si=0; st.idx=0;
     }
-
-    function head(){
-      var chips=SONG_ORDER.map(function(k){
-        return '<button type="button" class="chip'+(st.song===k?' on':'')+'" data-song="'+k+'">'+SONGS[k].name+'</button>';
-      }).join('');
-      var stageSeg='<div class="chips" style="margin-top:2px">'+
-        '<button type="button" class="chip'+(st.stage===1?' on':'')+'" data-stage="1">1단계 · 보고 치기</button>'+
-        '<button type="button" class="chip'+(st.stage===2?' on':'')+'" data-stage="2">2단계 · 기억해서 치기</button></div>';
-      return '<div class="piano-top"><div class="chips">'+chips+'</div>'+stageSeg+'<div class="nota" id="nota"></div></div>';
-    }
-    function keysHTML(){
-      return '<div class="keys" id="keys">'+SOLFA.map(function(s,i){
-        return '<button type="button" class="key" data-n="'+(i+1)+'" aria-label="'+s+' 건반"><span>'+s+'</span><b>'+(i+1)+'</b></button>';
-      }).join('')+'</div>';
-    }
+    function el(id){ return api.stage.querySelector('[id="'+id+'"]'); }
+    function setMsg(t){ var p=el('pprompt'); if(p) p.innerHTML=t; }
+    function setProg(){ var p=el('pprog'); if(p) p.textContent=Math.min(st.done,st.total)+' / '+st.total; }
     function paintNota(upTo, curIdx){
-      var box=$('nota'); if(!box) return;
+      var box=el('nota'); if(!box) return;
       var seq=st.seg||st.segs[0]||[];
       box.innerHTML=seq.map(function(n,i){
         var cls = i<upTo ? 'done' : (i===curIdx ? 'now' : '');
         return '<span class="'+cls+'">'+SOLFA[n-1]+'</span>';
       }).join('');
     }
-    function light(n,on){
-      var k=api.stage.querySelector('.key[data-n="'+n+'"]');
-      if(k) k.classList.toggle('on',on);
-    }
+    function light(n,on){ var k=api.stage.querySelector('.key[data-n="'+n+'"]'); if(k) k.classList.toggle('on',on); }
     function clearLights(){ Array.prototype.forEach.call(api.stage.querySelectorAll('.key'), function(k){ k.classList.remove('on','ok'); }); }
 
     function renderShell(){
-      buildSegs();
-      api.stage.innerHTML = head() + '<div class="prompt" id="pprompt" style="font-size:19px"></div>' + keysHTML() +
+      api.stage.innerHTML =
+        '<div class="piano-top"><div class="pkrow">'+
+          '<button type="button" class="pkbtn" id="pbSong"><span class="k">곡</span><span class="v" id="pbSongV">'+SONGS[st.song].name+'</span>'+ICON.chev+'</button>'+
+          '<button type="button" class="pkbtn" id="pbStage"><span class="k">단계</span><span class="v" id="pbStageV">'+(st.stage===1?'1단계':'2단계')+'</span>'+ICON.chev+'</button>'+
+        '</div><div class="nota" id="nota"></div></div>'+
+        '<div class="pline"><span class="pg" id="pprog">0 / 0</span><span class="pt" id="pprompt"></span></div>'+
+        '<div class="keys" id="keys">'+SOLFA.map(function(s,i){
+          return '<button type="button" class="key" data-n="'+(i+1)+'" aria-label="'+s+' 건반"><span>'+s+'</span><b>'+(i+1)+'</b></button>';
+        }).join('')+'</div>'+
         '<div class="pianofoot">'+
           '<button class="btn quiet" id="pbListen">'+ICON.replay+' 다시 듣기</button>'+
           '<button class="btn quiet" id="pbReset">'+ICON.shuffle+' 처음부터</button>'+
         '</div>';
-      api.stats([['진행','0/'+st.total],['실수','0'],['단계',st.stage+'단계']]);
-      api.foot([{label:'그만하기', icon:ICON.stop, fn:function(){ if(CO.on) askEndCourse(); else location.hash='#games'; }}]);
-      api.stage.querySelectorAll('[data-song]').forEach(function(b){
-        b.onclick=function(){ if(st.song===b.getAttribute('data-song')) return; st.song=b.getAttribute('data-song'); st.stage=1; st.misses=0; startRun(); };
-      });
-      api.stage.querySelectorAll('[data-stage]').forEach(function(b){
-        b.onclick=function(){ var s=parseInt(b.getAttribute('data-stage'),10); if(s===st.stage) return; st.stage=s; st.misses=0; startRun(); };
-      });
-      $('keys').querySelectorAll('.key').forEach(function(k){
+      $('pStats').style.display='none'; $('pStats').innerHTML='';
+      api.foot([]);
+      Array.prototype.forEach.call(api.stage.querySelectorAll('.key'), function(k){
         k.addEventListener('click', function(){ press(parseInt(k.getAttribute('data-n'),10), k); });
       });
-      $('pbListen').onclick=function(){ listenAgain(); };
-      $('pbReset').onclick=function(){ st.misses=0; startRun(); };
+      el('pbSong').onclick=openSongSheet;
+      el('pbStage').onclick=openStageSheet;
+      el('pbListen').onclick=listenAgain;
+      el('pbReset').onclick=function(){ st.misses=0; startRun(); };
       startRun();
     }
 
-    function startRun(){
-      buildSegs(); clearLights();
-      api.stage.querySelectorAll('[data-song]').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-song')===st.song); });
-      api.stage.querySelectorAll('[data-stage]').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-stage')===String(st.stage)); });
-      api.stats([['진행','0/'+st.total],['실수',st.misses],['단계',st.stage+'단계']]);
-      st.locked=false; st.playing=false;
-      startSegment(0);
+    function openSongSheet(){
+      var body='<div class="songgrid">'+SONG_ORDER.map(function(k){
+        return '<button type="button" class="songbtn'+(st.song===k?' on':'')+'" data-song="'+k+'">'+SONGS[k].name+'<small>'+SONGS[k].lyric+'</small></button>';
+      }).join('')+'</div>';
+      modal('노래 고르기', body, [{label:'닫기'}]);
+      Array.prototype.forEach.call(document.querySelectorAll('#mBody [data-song]'), function(b){
+        b.onclick=function(){
+          var k=b.getAttribute('data-song'); closeModal();
+          if(st.song===k) return;
+          st.song=k; st.stage=1; st.misses=0;
+          var sv=el('pbSongV'), gv=el('pbStageV');
+          if(sv) sv.textContent=SONGS[st.song].name;
+          if(gv) gv.textContent=(st.stage===1?'1단계':'2단계');
+          startRun();
+        };
+      });
+    }
+    function openStageSheet(){
+      var body='<div class="songgrid" style="grid-template-columns:1fr">'+
+        '<button type="button" class="songbtn'+(st.stage===1?' on':'')+'" data-stage="1">1단계 · 불빛 보고 치기<small>건반에 불이 켜지면 그 건반을 눌러요</small></button>'+
+        '<button type="button" class="songbtn'+(st.stage===2?' on':'')+'" data-stage="2">2단계 · 듣고 기억해 치기<small>소리만 듣고 그대로 따라 쳐요</small></button></div>';
+      modal('단계 고르기', body, [{label:'닫기'}]);
+      Array.prototype.forEach.call(document.querySelectorAll('#mBody [data-stage]'), function(b){
+        b.onclick=function(){
+          var s=parseInt(b.getAttribute('data-stage'),10); closeModal();
+          if(s===st.stage) return;
+          st.stage=s; st.misses=0;
+          var gv=el('pbStageV'); if(gv) gv.textContent=(st.stage===1?'1단계':'2단계');
+          startRun();
+        };
+      });
     }
 
+    function startRun(){
+      token++; build(); clearLights(); st.locked=false; st.playing=false;
+      setProg(); paintNota(0,-1);
+      startSegment(0);
+    }
     function startSegment(i){
       st.si=i; st.seg=st.segs[i]; st.idx=0;
-      var pr=$('pprompt');
       if(st.stage===1){
-        if(pr) pr.innerHTML='<b>'+SONGS[st.song].name+'</b> · 불빛이 켜지는 건반을 눌러 보세요';
+        setMsg('불빛이 켜진 건반을 눌러 보세요');
         paintNota(0,0); light(st.seg[0], true);
         say(SOLFA[st.seg[0]-1]+' 건반이에요.');
       } else {
-        if(pr) pr.innerHTML='<b>'+SONGS[st.song].name+'</b> · 잘 듣고, 그대로 따라 쳐 보세요';
+        setMsg('잘 듣고, 그대로 따라 쳐 보세요');
         paintNota(0,-1); st.locked=true;
         playSeq(st.seg, function(){
-          st.locked=false; st.idx=0;
-          clearLights(); paintNota(0,-1);
-          if(pr) pr.innerHTML='이제 혼자 쳐 보세요';
+          st.locked=false; st.idx=0; clearLights(); paintNota(0,-1);
+          setMsg('이제 혼자 쳐 보세요');
           say('이제 혼자 쳐 보세요.');
         });
       }
     }
-
     function playSeq(seq, cb){
+      var my=token;
       st.playing=true; var i=0;
       function step(){
-        if(!api.alive()) return;
-        if(i>=seq.length){ st.playing=false; api.after(function(){ cb&&cb(); }, 620); return; }
-        var n=seq[i]; light(n,true); tone(PITCH[n-1],1.2,0.26); paintNota(i,i); i++;
-        api.after(function(){ clearLights(); }, 420);
-        api.after(step, 560);
+        if(!api.alive() || my!==token) return;
+        if(i>=seq.length){ st.playing=false; api.after(function(){ if(my===token) cb&&cb(); }, 600); return; }
+        var n=seq[i]; light(n,true); tone(PITCH[n-1],1.1,0.26); paintNota(i,i); i++;
+        api.after(function(){ if(my===token) clearLights(); }, 400);
+        api.after(step, 540);
       }
       step();
     }
-
-    function press(n, el){
+    function press(n, btn){
       if(!api.alive() || st.locked || st.playing) return;
       var want=st.seg[st.idx];
       if(n===want){
-        tone(PITCH[n-1],1.5,0.32);
-        if(el){ el.classList.add('hit'); api.after(function(){ el.classList.remove('hit'); },90); }
+        tone(PITCH[n-1],1.4,0.32);
+        if(btn){ btn.classList.add('hit'); api.after(function(){ btn.classList.remove('hit'); },90); }
         light(n,false);
-        st.idx++; st.done++;
-        api.stats([['진행', st.done+'/'+st.total],['실수',st.misses],['단계',st.stage+'단계']]);
+        st.idx++; st.done++; setProg();
         if(st.idx>=st.seg.length){
           paintNota(st.idx,-1);
-          if(st.si+1<st.segs.length){
-            api.after(function(){ startSegment(st.si+1); }, 500);
-          } else {
-            st.locked=true;
-            api.after(endNow, 600);
-          }
+          if(st.si+1<st.segs.length){ api.after(function(){ startSegment(st.si+1); }, 460); }
+          else { st.locked=true; api.after(endNow, 560); }
           return;
         }
         paintNota(st.idx, st.idx);
-        if(st.stage===1){ light(st.seg[st.idx], true); }
+        if(st.stage===1) light(st.seg[st.idx], true);
       } else {
-        st.misses++;
-        blip(false);
-        api.stats([['진행', st.done+'/'+st.total],['실수',st.misses],['단계',st.stage+'단계']]);
-        var wantEl=api.stage.querySelector('.key[data-n="'+want+'"]');
-        if(wantEl){ wantEl.classList.add('on'); api.after(function(){ wantEl.classList.remove('on'); }, 800); }
+        st.misses++; blip(false); setProg();
+        var we=api.stage.querySelector('.key[data-n="'+want+'"]');
+        if(we){ we.classList.add('on'); api.after(function(){ we.classList.remove('on'); }, 900); }
         say('이번에는 '+SOLFA[want-1]+' 건반이에요.');
       }
     }
-
     function listenAgain(){
       if(st.playing || !st.seg) return;
-      st.locked=true; clearLights();
-      playSeq(st.seg, function(){ st.locked=false; st.idx=0; clearLights(); paintNota(0,-1); });
+      st.locked=true; clearLights(); st.idx=0;
+      playSeq(st.seg, function(){
+        st.locked=false; st.idx=0; clearLights();
+        paintNota(0, st.stage===1?0:-1);
+        if(st.stage===1 && st.seg[0]) light(st.seg[0], true);
+      });
     }
-
     function endNow(){
       var stars = st.misses===0?3:(st.misses<=3?2:1);
       api.finish({ stars:stars,
         headline: stars===3?'멋진 연주였어요':'끝까지 잘 쳤어요',
-        sub: SONGS[st.song].name+' · '+st.stage+'단계를 마쳤어요',
+        sub: SONGS[st.song].name+' · '+STAGE_NAME[st.stage]+' 마쳤어요',
         rows:[['친 건반', st.total+'개'],['틀린 횟수', st.misses+'번']],
         correct: Math.max(0, st.total-st.misses), total: st.total });
     }
@@ -1551,9 +1680,17 @@ var SCENE_SPOTS={
   table:[[66,44],[152,108],[232,116]],
   living:[[103,116],[239,56],[294,68]]
 };
+var SCENE_BASE={ garden:['#E9F1EC','#CBE1D1'], table:['#F4EFE4','#E8D9C0'], living:['#F2EDE3','#DECCAF'] };
 function sceneSVG(name, v, thumb){
   var def=SCENE_DEFS[name]||SCENE_DEFS.garden;
-  return '<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" style="display:block;width:100%;height:'+(thumb?'100%':'auto')+';background:#F7F2E8" aria-hidden="true">'+def.fn(v)+'</svg>';
+  if(thumb) return '<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" style="display:block;width:100%;height:100%;background:#F7F2E8" aria-hidden="true">'+def.fn(v)+'</svg>';
+  var c=SCENE_BASE[name]||SCENE_BASE.garden;
+  /* v3.2: 화면 높이를 가득 채우도록 위아래를 46씩 늘인 장면(320×292).
+     좌표(SCENE_SPOTS)는 원래 0~200 그대로 쓰고, 누른 곳은 viewBox 기준으로 환산합니다. */
+  return '<svg viewBox="0 -46 320 292" preserveAspectRatio="xMidYMid meet" style="display:block;width:100%;height:100%;background:'+c[0]+'" aria-hidden="true">'+
+    '<rect x="0" y="-46" width="320" height="292" fill="'+c[0]+'"/>'+
+    '<rect x="0" y="200" width="320" height="46" fill="'+c[1]+'"/>'+
+    def.fn(v)+'</svg>';
 }
 
 GAMES.spot={
@@ -1586,8 +1723,11 @@ GAMES.spot={
       if(locked || found.length>=3) return;
       var box=$('sceneTap'), svg=box.querySelector('svg');
       var rc=svg.getBoundingClientRect();
-      var x=(e.clientX-rc.left)/rc.width*320, y=(e.clientY-rc.top)/rc.height*200;
-      var sc=order[si], sp=SCENE_SPOTS[sc], hit=-1;
+      var vbw=320, vbh=292;
+      var sc=Math.min(rc.width/vbw, rc.height/vbh);
+      var ox=rc.left+(rc.width-vbw*sc)/2, oy=rc.top+(rc.height-vbh*sc)/2;
+      var x=(e.clientX-ox)/sc, y=(e.clientY-oy)/sc;
+      var scn=order[si], sp=SCENE_SPOTS[scn], hit=-1;
       for(var i=0;i<sp.length;i++){
         if(found.indexOf(i)>=0) continue;
         var d=Math.sqrt(Math.pow(x-sp[i][0],2)+Math.pow(y-sp[i][1],2));
@@ -1760,7 +1900,7 @@ function optPhotoBtn(k, withLabel){
 }
 function gridStyle(n){
   var cols = n<=4?2:(n===5||n===6?3:3);
-  return 'display:grid;grid-template-columns:repeat('+cols+',minmax(0,1fr));gap:9px';
+  return 'display:grid;grid-template-columns:repeat('+cols+',minmax(0,1fr));gap:8px;flex:1 1 auto;min-height:0;grid-auto-rows:minmax(0,1fr)';
 }
 
 GAMES.missing={
@@ -1822,13 +1962,13 @@ GAMES.order={
       seq=pickN(KEYS,len); step=0; miss=0; shown=0; playing=true;
       api.stats([['문제',(r+1)+'/'+rounds],['차례','0/'+len],['실수','0']]);
       api.stage.innerHTML='<div class="prompt">차례를 잘 보세요<small>그림이 하나씩 나와요</small></div>'+
-        '<div id="bigFrame" class="center" style="min-height:250px"></div>';
+        '<div id="bigFrame" class="center" style="flex:1;min-height:0"></div>';
       playNext();
     }
     function playNext(){
       if(shown>=seq.length){ playing=false; askSeq(); return; }
       var k=seq[shown];
-      $('bigFrame').innerHTML='<span class="photo" style="width:190px;height:190px;border-radius:24px">'+cardImg(k)+'<span class="nm" style="font-size:18px">'+(shown+1)+' · '+NAMES[k]+'</span></span>';
+      $('bigFrame').innerHTML='<span class="photo" style="width:min(88vw,360px);height:min(88vw,360px);border-radius:28px">'+cardImg(k)+'<span class="nm" style="font-size:19px">'+(shown+1)+' · '+NAMES[k]+'</span></span>';
       tone(660+shown*60,0.5,0.12);
       shown++;
       api.after(playNext, api.diff==='하'?1500:1200);
@@ -2029,7 +2169,7 @@ GAMES.shopping={
     function show(){
       done=false; sel={}; hits=0; wrongs=0;
       api.stage.innerHTML='<div class="prompt">살 물건을 모두 골라 주세요<small>다 고르면 아래 ‘고르기 완료’를 눌러요</small></div>'+
-        '<div style="display:grid;grid-template-columns:repeat('+(gridN>6?3:2)+',minmax(0,1fr));gap:9px">'+pool.map(function(k){ return '<button type="button" class="opt" data-k="'+k+'"><span class="ph">'+cardImg(k)+'</span><span class="lb">'+NAMES[k]+'</span><span class="tick">'+ICON.check+'</span></button>'; }).join('')+'</div>';
+        '<div class="opts'+(gridN>6?' g3':'')+'">'+pool.map(function(k){ return '<button type="button" class="opt" data-k="'+k+'"><span class="ph">'+cardImg(k)+'</span><span class="lb">'+NAMES[k]+'</span><span class="tick">'+ICON.check+'</span></button>'; }).join('')+'</div>';
       api.stage.querySelectorAll('.opt').forEach(function(b){
         b.onclick=function(){
           if(done) return;
@@ -2130,7 +2270,7 @@ GAMES.recall={
       var k=pickN(KEYS,1)[0];
       var others=pickN(KEYS.filter(function(x){ return x!==k; }),3);
       api.stage.innerHTML='<div class="prompt">이 그림을 기억하세요<small>곧 사라져요</small></div>'+
-        '<div class="center" style="min-height:230px"><span class="photo" style="width:210px;height:210px;border-radius:26px">'+cardImg(k)+'<span class="nm" style="font-size:19px">'+NAMES[k]+'</span></span></div>';
+        '<div class="center" style="flex:1;min-height:0"><span class="photo" style="width:min(88vw,360px);height:min(88vw,360px);border-radius:30px">'+cardImg(k)+'<span class="nm" style="font-size:19px">'+NAMES[k]+'</span></span></div>';
       tone(700,0.8,0.12);
       api.after(function(){
         api.stage.innerHTML='<div class="prompt">방금 본 그림은?</div>'+
