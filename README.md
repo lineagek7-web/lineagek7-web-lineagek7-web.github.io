@@ -1,4 +1,18 @@
-# 기억 정원 · v3.5 (놀이 16가지 · 🤲 손가락 체조 + 그림 중복·간격 수정)
+# 기억 정원 · v3.6 (진짜 피아노 건반 · 여성 손 6동작 · 2/5회 자동 넘김 손가락 체조 · 타입캐스트 여성 음성)
+
+## v3.6에서 달라진 것 (2026-11-29)
+
+> "피아노 건반을 진짜 피아노 건반처럼" / "손가락 운동 이미지를 예쁜 여자 손으로" /
+> "2회·5회 반복을 고르고 7.8초마다 저절로 넘어가게, 타입캐스트 여자 목소리로"
+
+| 항목 | v3.5 | v3.6 |
+|---|---|---|
+| 🎹 피아노 건반 | 4×2 두 줄 대형 패드 | **진짜 피아노** — 흰 건반 8개(도·레·미·파·솔·라·시·높은도) **가로 한 줄** + 그 위 **검은 건반 5개**(도#·레#·파#·솔#·라#). 검은 건반은 `pointer-events:none` 인 시각용 입체 건반이라 잘못 눌러도 오답이 되지 않음. 흰 건반은 세로로 길게(`min-height:190px ~ max-height:270px`) 두어 아래쪽 넓은 면을 편하게 누름 — 390폭에서 한 칸 약 44×250px |
+| 손가락 사진 | 실사 손 6동작 | **여성 손 6동작** `assets/finger_0N_woman.jpg` — 900×900 · JPEG q86 · progressive (원본 1254×1254 PNG는 `downloads/memory_garden_finger_woman/`). 홈 썸네일도 같은 여성 손으로 교체, `.fg-photo img`는 `object-fit:contain` 으로 손끝이 잘리지 않음 |
+| 🤲 진행 방식 | 동작마다 `이전/다음 동작`을 직접 눌러 이동, Web Speech 안내 | **반복 횟수 선택 → 자동 넘김** — 시작하면 먼저 큰 선택 화면(`2회 반복` / `5회 반복`, 난이도에 따라 4/6/8동작 × 횟수, 예상 시간 표시). 버튼을 누른 순간 오디오 권한이 열리므로 `finger_intro.mp3`가 바로 재생되고, 동작마다 안내 음성 뒤 **7.8초 카운트다운 + 진행 막대**가 끝나면 저절로 다음 동작으로 넘어감 |
+| 회차 · 마무리 | 없음 | 회차가 끝나면 `finger_next_round.mp3`(잘하셨어요! 한 번 더)와 함께 회차 알림 → 다음 회차. 모든 회차를 마치면 `finger_done.mp3`와 완료 화면 → 결과 화면. 하단 보조 버튼은 `일시정지/계속하기` · `처음으로` 둘뿐이고, 화면을 벗어나면 타이머가 정리됨 |
+| 목소리 | Web Speech(기기 음성) | **타입캐스트 진희(여성) 10개 MP3** `assets/audio/*.mp3`(16kHz 모노 64kbps, 0.92배속) — `new Audio()` 로 직접 재생하고, 재생이 막힐 때만 `speechSynthesis` 폴백. 홈 상단에 **인사 듣기**(`welcome.mp3`, 누를 때만 재생) 추가, 기존 `날짜 듣기`는 그대로 |
+| 출처 표기 | — | 홈 하단 면책 문구 옆에 `이 콘텐츠의 목소리는 "타입캐스트"로 만들었어요. (typecast.ai/kr)` (무료 플랜 필수 표기) |
 
 ## v3.5에서 달라진 것 (2026-11-29 · 사용자 실기기 피드백 반영)
 
@@ -135,6 +149,8 @@ memory_garden_app/
 │   │   ├─ orange 귤 · apple 사과 · persimmon 감
 │   │   ├─ mugunghwa 무궁화 · puppy 강아지 · cat 고양이 · sparrow 참새
 │   │   └─ kettle 주전자 · gomusin 고무신 · hangari 항아리 · teacup 찻잔 · fan 부채 · basket 바구니
+│   ├─ finger_01_woman.jpg ~ finger_06_woman.jpg   손가락 체조 여성 손 6동작 900×900
+│   ├─ audio/                   타입캐스트 여성 안내 음성 10개 (finger_01~06 · finger_intro · finger_next_round · finger_done · welcome)
 │   ├── thumb_match.jpg         같은 그림 찾기 썸네일
 │   ├── thumb_sequence.jpg      그림 순서 썸네일
 │   ├── thumb_flower.jpg        이름과 그림 썸네일
@@ -149,11 +165,12 @@ memory_garden_app/
 - 그림 로드에 실패하면 `onerror`로 **같은 사물의 이름 텍스트 타일**로 대체됩니다(깨진 이미지 없음).
 - 피아노 소리는 Web Audio API로 만든 **감쇠하는 3배음 피아노 톤**(triangle + sine 2·3·4배음, lowpass 4.2kHz)입니다. 오디오 파일이 없어도 됩니다.
 
-## 손가락 체조 사진 (v3.5)
+## 손가락 체조 사진 · 음성 (v3.6)
 
-- `assets/finger_01_open.jpg` ~ `finger_03_thumb_index.jpg` — 900×900 · JPEG q84 (원본 1200×1200 PNG는 `downloads/memory_garden_finger_assets/`)
-- `assets/finger_04_thumb_middle_v2.jpg` · `finger_05_thumb_ring_v2.jpg` · `finger_06_thumb_pinky_v2.jpg` — 같은 규격. 2026-11-29 사용자 실사 사진 3장을 바탕으로 다시 만든 4·5·6번(엄지+중지/약지/새끼, 나머지 세 손가락은 위로 편 자세). 이전 파일은 `downloads/memory_garden_finger_assets/superseded_v1/`에 보관.
-- 화면에는 `object-fit:contain` 으로 손이 잘리지 않게 표시하고, 손 모양이 바뀌는 차이(펴진 손가락 수 5 → 주먹 → 4 → 2 → 1 → 0)가 한눈에 보이게 배열했습니다.
+- `assets/finger_01_woman.jpg` ~ `finger_06_woman.jpg` — 900×900 · JPEG q86 (원본 1254×1254 PNG는 `downloads/memory_garden_finger_woman/`). 6동작 = ① 양손 쫙 펴기 ② 주먹 꽉 쥐기 ③ 엄지+검지 ④ 엄지+중지 ⑤ 엄지+약지 ⑥ 엄지+새끼
+- 화면에는 `object-fit:contain` 으로 손이 잘리지 않게 표시하고, 손 모양이 바뀌는 차이(펼친 손가락 수 5 → 주먹 → 4 → 2 → 1 → 0)가 한눈에 보이게 배열했습니다.
+- `assets/audio/` — 타입캐스트 스튜디오에서 만든 진희(여성) 음성 10개, mp3 16kHz 모노 64kbps · 0.92배속(피치 유지) · -16 LUFS. 문장과 길이는 `downloads/memory_garden_audio/manifest.json` 참고
+- 무료 플랜 규정에 따라 홈 하단에 출처를 표기합니다: `이 콘텐츠의 목소리는 "타입캐스트"로 만들었어요. (typecast.ai/kr)`
 
 ## 카드를 늘릴 때
 
