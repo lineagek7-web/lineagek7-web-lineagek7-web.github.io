@@ -1,10 +1,13 @@
 <!DOCTYPE html>
 <!--
-  기억 정원 · v3.4 (틀린 그림 찾기 실사 사진 3세트 + 피아노 2줄 건반)  (단일 파일 · Vanilla HTML/CSS/JS · 외부 CDN 없음, 오프라인 실행)
+  기억 정원 · v3.5 (손가락 체조 '나를 따라해 보세요' + 그림 중복·간격 수정)  (단일 파일 · Vanilla HTML/CSS/JS · 외부 CDN 없음, 오프라인 실행)
   · v3.2 풀스크린·대형 터치 계승 + 피아노 건반을 2줄(윗줄 도·레·미·파 / 아랫줄 솔·라·시·높은도) 패드형으로 재배치
   · v3.3: 게임 속 그림을 object-fit:contain으로 — 작은 화면(360×640)에서도 사진이 잘리지 않음
   · v3.4: 틀린 그림 찾기를 만화 SVG에서 제미니 실사 사진 3세트(한옥 다과상·햇살 거실·시골 장독대)로 교체,
           같은 사진을 3곳만 고쳐 만든 짝과 정확한 % 좌표(assets/diff_scenes.json) 사용
+  · v3.5: 새 놀이 「🤲 나를 따라해 보세요」(손가락 체조, 실사 6동작 · 난이도별 4/6/8동작 · Web Speech 안내) 추가 → 놀이 16가지
+          ① 그림 격자의 행 사이가 휑하게 벌어지던 문제 수정(카드를 칸에 꽉 채우고 가운데 정렬, gap 12px)
+          ② 한 판 안에서 같은 정답 그림이 다시 나오던 문제 수정(비복원 추출 · 그림 기억·이름과 그림·사라진 그림·새로 나온 그림·그림 개수)
   · v3.1 노안·백내장 시인성 계승 + 놀이 화면을 화면 높이에 꽉 차게(글씨칸 축소, 보드·건반 확대)
   · 동요 피아노 8곡(학교종·나비야·고향의 봄·작은 별·산토끼·퐁당퐁당·비행기·따르릉 자전거) + 건반 높이 화면의 60% 이상
   · 디자인 토큰: 딥 포레스트 #1C4A38 · 웜 크림 #EDE6D8 · 미색 카드 #F9F4EA · 골드 #B8892F
@@ -19,7 +22,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1C4A38">
-<meta name="description" content="기억 정원 — 60~80대를 위한 기억력·인지능력 앱 v3.4">
+<meta name="description" content="기억 정원 — 60~80대를 위한 기억력·인지능력 앱 v3.5">
 <title>기억 정원</title>
 <style>
 /* ---------- 폰트 ---------- */
@@ -163,6 +166,7 @@ h1:focus{outline:none}
 .th img{display:block;width:100%;height:100%;object-fit:cover}
 .th .full{position:absolute;inset:0}
 .th .full img{width:100%;height:100%;object-fit:cover}
+.th .full img.fit{object-fit:contain;background:#F9F4EA}
 .th .r3{display:flex;gap:6px;padding:11px;height:100%;align-items:stretch}
 .th .r3>span{flex:1;border-radius:10px;overflow:hidden;background:var(--card-2);box-shadow:var(--sh-1);position:relative;display:block}
 .th .r3>span img{width:100%;height:100%;object-fit:cover}
@@ -518,6 +522,44 @@ h1:focus{outline:none}
 #s-play .stage>.grid,#s-play .stage>.opts,#s-play .stage>.board,#s-play .stage>.scenes,
 #s-play .stage>.grid>*,#s-play .stage>.opts>*,#s-play .stage>.board>*{min-height:0;min-width:0}
 
+/* =====================================================================
+   v3.5 — 그림 격자: 칸에 꼭 찬 정사각 카드 · 행 사이 여백 정상화 (가운데 정렬 · gap 12px)
+   · 이전에는 행 높이(1fr)만 화면을 나눠 갖고 카드는 118px 정사각으로 남아,
+     1행과 2행 사이가 크게 비어 보였습니다. 카드를 칸 크기에 맞춰 키우고
+     남는 여백은 격자 전체 위아래로 나눠 갖게 합니다.
+   ===================================================================== */
+#pStage .pgrid{display:grid;gap:12px;flex:1 1 auto;min-height:0;
+  align-content:center;justify-content:center;grid-auto-rows:auto;grid-auto-columns:auto}
+#pStage .pgrid>.photo{width:100%;height:auto;aspect-ratio:1/1;min-height:0;border-radius:18px}
+#pStage .pgrid>.photo img{width:100%;height:100%;object-fit:contain}
+#pStage .pgrid>.opt{width:100%;height:100%;min-height:0}
+#pStage .pgrid>.opt .ph{flex:1 1 auto;min-height:0}
+#pStage .pgrid>.opt .ph img{width:100%;height:100%;object-fit:contain}
+
+/* =====================================================================
+   v3.5 — 🤲 나를 따라해 보세요 (손가락 체조)
+   ===================================================================== */
+#pStage .fg-top{flex:0 0 auto;text-align:center;display:flex;flex-direction:column;gap:2px}
+#pStage .fg-top .fg-num{font-size:15.5px;font-weight:700;color:var(--gold-t);letter-spacing:.02em}
+#pStage .fg-top .fg-title{font-family:var(--serif);font-size:27px;font-weight:700;color:var(--ink);letter-spacing:-.03em;line-height:1.22}
+#pStage .fg-top .fg-desc{font-size:20px;font-weight:600;color:var(--ink-2);line-height:1.34;letter-spacing:-.02em;word-break:keep-all}
+#pStage .fg-photo{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center}
+#pStage .fg-photo img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;
+  border-radius:22px;border:1px solid var(--hair);box-shadow:var(--sh-2);background:#F9F4EA}
+#pStage .fg-dots{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:7px}
+#pStage .fg-dots i{display:block;width:11px;height:11px;border-radius:6px;background:#DED3C0}
+#pStage .fg-dots i.on{background:var(--gold);width:26px}
+#pStage .fg-dots i.done{background:var(--forest)}
+#pStage .fg-say{flex:0 0 auto;min-height:54px;border-radius:16px;border:1.5px solid rgba(122,87,18,.30);
+  background:var(--gold-soft);color:var(--gold-t);font:inherit;font-size:19px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;box-shadow:var(--sh-1)}
+#pStage .fg-say:active{background:#F3E3BE}
+@media (max-height:700px){
+  #pStage .fg-top .fg-title{font-size:23px}
+  #pStage .fg-top .fg-desc{font-size:18px}
+  #pStage .fg-say{min-height:48px;font-size:17.5px}
+}
+
 /* 곡 고르기 시트 */
 .songgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .songbtn{min-height:68px;border-radius:16px;border:var(--line);background:var(--card-2);cursor:pointer;
@@ -625,7 +667,7 @@ h1:focus{outline:none}
     <button type="button" data-min="15"><b>15분</b><small>6~7판</small></button>
   </div>
 
-  <div class="sec-row"><h2 class="sec">오늘의 놀이</h2><a class="more" href="#games">15가지 전체 보기 ›</a></div>
+  <div class="sec-row"><h2 class="sec">오늘의 놀이</h2><a class="more" href="#games">16가지 전체 보기 ›</a></div>
   <div class="games" id="homeGames"></div>
 
   <div class="grow"></div>
@@ -639,11 +681,11 @@ h1:focus{outline:none}
     <a class="btn btn-back" href="#home" aria-label="홈으로">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
     </a>
-    <h1 id="h-games">놀이 15가지</h1>
+    <h1 id="h-games">놀이 16가지</h1>
     <span class="tag" id="listDiff">중</span>
   </div>
   <p class="tip">오늘 기분에 맞는 놀이를 골라 보세요. 모두 실제로 플레이할 수 있어요.</p>
-  <div class="sec-row"><h2 class="sec">기억 · 집중 놀이</h2><span class="more">12가지</span></div>
+  <div class="sec-row"><h2 class="sec">기억 · 집중 놀이</h2><span class="more">13가지</span></div>
   <div class="games" id="gameGrid1"></div>
   <div class="sec-row"><h2 class="sec">생활 두뇌 놀이</h2><span class="more">3가지</span></div>
   <div class="games" id="gameGrid2"></div>
@@ -703,7 +745,7 @@ h1:focus{outline:none}
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
     </a>
     <h1 id="h-design">디자인 규칙</h1>
-    <span class="tag">v3.4</span>
+    <span class="tag">v3.5</span>
   </div>
   <div class="dwrap" style="display:flex;flex-direction:column;gap:12px;margin-top:16px">
     <div class="dbox"><b>색 6가지</b><div class="dgrid" id="swatches"></div></div>
@@ -772,6 +814,21 @@ function store(k,v){
 }
 function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
 function pickN(a,n){ return shuffle(a).slice(0,n); }
+/* v3.5 — 비복원 추출: 그림 13장을 한 바퀴 다 쓰기 전에는 같은 그림이 다시 나오지 않습니다.
+   한 판 안에서 같은 정답 그림(예: 찻잔)이 여러 번 나오던 문제를 고칩니다. */
+function makeBag(list){
+  var bag=[];
+  return function take(n){
+    var out=[];
+    while(out.length<n && out.length<list.length){
+      if(!bag.length) bag=shuffle(list);
+      var k=bag.shift();
+      if(out.indexOf(k)>=0) continue;
+      out.push(k);
+    }
+    return shuffle(out);
+  };
+}
 function fmt(s){ var m=Math.floor(s/60), r=Math.round(s%60); return m? (m+'분 '+(r<10?'0':'')+r+'초') : (r+'초'); }
 function mmss(ms){ var s=Math.max(0,Math.round(ms/1000)), m=Math.floor(s/60), r=s%60; return m+'분 '+(r<10?'0':'')+r+'초'; }
 function pad(n){ return (n<10?'0':'')+n; }
@@ -839,6 +896,7 @@ function todayData(){
 
 var META = [
   { id:'piano',    name:'동요 피아노 따라 치기', mins:'약 3분', group:1, isNew:true },
+  { id:'follow',   name:'나를 따라해 보세요',   mins:'약 3분', group:1, isNew:true },
   { id:'match',    name:'같은 그림 찾기',       mins:'약 3분', group:1 },
   { id:'spot',     name:'틀린 그림 찾기',       mins:'약 2분', group:1, isNew:true },
   { id:'missing',  name:'사라진 그림',          mins:'약 2분', group:1 },
@@ -946,7 +1004,7 @@ function renderHome(){
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', on?'true':'false');
   });
 
-  var homeIds=['piano','match','spot','shopping'];
+  var homeIds=['follow','piano','match','spot'];
   $('homeGames').innerHTML = homeIds.map(tileHTML).join('');
   var lastId=store('mg_lastgame'), lm=meta(lastId);
   $('bContinueTxt').textContent = lm ? ('이어서 · '+lm.name) : '이어서 놀기';
@@ -998,6 +1056,8 @@ function thumbHTML(id){
       return '<span class="th"><span class="th-piano">'+pianoThumbSVG()+'</span></span>';
     case 'match':
       return '<span class="th"><span class="full"><img src="assets/thumb_match.jpg" alt="" draggable="false"></span></span>';
+    case 'follow':
+      return '<span class="th"><span class="full"><img class="fit" src="assets/finger_03_thumb_index.jpg" alt="" draggable="false"></span></span>';
     case 'spot':
       return '<span class="th"><span class="full"><img src="assets/diff_01_hanok.jpg" alt="" draggable="false"></span></span>';
     case 'missing':
@@ -1929,6 +1989,92 @@ GAMES.match={
   }
 };
 /* =====================================================================
+   A-2. 🤲 나를 따라해 보세요 (손가락 체조)
+   · 한 장면씩 크게 보여 주고, 화면 속 손 모양을 그대로 따라 하시는 놀이입니다.
+   · 하 4동작 / 중 6동작 / 상 8동작(왕복) — 마지막 동작을 마치면 칭찬 결과 화면
+   ===================================================================== */
+var FINGER_STEPS={
+  open:        { t:'양손 쫙 펴기',   d:'열 손가락을 힘껏 쫙 펴세요',            img:'assets/finger_01_open.jpg' },
+  fist:        { t:'주먹 꽉 쥐기',   d:'힘을 주며 꼭 쥐세요',                   img:'assets/finger_02_fist.jpg' },
+  thumb_index: { t:'엄지와 검지 맞대기', d:'엄지와 검지 끝을 동그랗게 맞대세요', img:'assets/finger_03_thumb_index.jpg' },
+  thumb_middle:{ t:'엄지와 중지 맞대기', d:'엄지와 중지 끝을 맞대세요',          img:'assets/finger_04_thumb_middle.jpg' },
+  thumb_ring:  { t:'엄지와 약지 맞대기', d:'엄지와 약지 끝을 맞대세요',          img:'assets/finger_05_thumb_ring.jpg' },
+  thumb_pinky: { t:'엄지와 새끼 맞대기', d:'엄지와 새끼손가락 끝을 맞대세요',    img:'assets/finger_06_thumb_pinky.jpg' }
+};
+var FINGER_SEQ={
+  '하':['open','fist','thumb_index','open'],
+  '중':['open','fist','thumb_index','thumb_middle','thumb_ring','open'],
+  '상':['open','fist','thumb_index','thumb_middle','thumb_ring','thumb_pinky','fist','open']
+};
+var FINGER_NUM=['①','②','③','④','⑤','⑥','⑦','⑧'];
+
+GAMES.follow={
+  play:function(api){
+    var seq=FINGER_SEQ[api.diff]||FINGER_SEQ['중'], total=seq.length, i=0, heard=false;
+    api.tip('사진 속 손 모양을 그대로 따라 해 보세요. 잘 안 되어도 괜찮아요.');
+    api.stats([['동작','1/'+total],['남은 동작',(total-1)+'개'],['난이도',api.diff]]);
+
+    function stopVoice(){ try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){} }
+
+    function speakStep(){
+      var st=FINGER_STEPS[seq[i]];
+      var supported=('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
+      if(!supported){ api.say(st.t+'. '+st.d); return false; }
+      try{
+        stopVoice();
+        var u=new SpeechSynthesisUtterance(st.t+'. '+st.d);
+        u.lang='ko-KR'; u.rate=0.82; u.pitch=1; u.volume=1;
+        var u2=new SpeechSynthesisUtterance('하나, 둘, 셋. 따라 해 보세요.');
+        u2.lang='ko-KR'; u2.rate=0.7; u2.pitch=1; u2.volume=1;
+        u.onend=function(){ if(api.alive()){ try{ window.speechSynthesis.speak(u2); }catch(e){} } };
+        window.speechSynthesis.speak(u);
+        return true;
+      }catch(e){ return false; }
+    }
+
+    function render(){
+      var k=seq[i], st=FINGER_STEPS[k];
+      api.stage.innerHTML=
+        '<div class="fg-top">'+
+          '<span class="fg-num">'+FINGER_NUM[i]+'  '+(i+1)+' / '+total+'</span>'+
+          '<span class="fg-title">'+st.t+'</span>'+
+          '<span class="fg-desc">'+st.d+'</span>'+
+        '</div>'+
+        '<div class="fg-photo"><img src="'+st.img+'" alt="'+st.t+': '+st.d+' 손 모양 사진" draggable="false"></div>'+
+        '<div class="fg-dots" aria-hidden="true">'+seq.map(function(_,j){ return '<i class="'+(j<i?'done':(j===i?'on':''))+'"></i>'; }).join('')+'</div>'+
+        '<button type="button" class="fg-say" id="fgSay">'+ICON.speaker+' 안내 듣기</button>';
+      $('fgSay').onclick=function(){ if(speakStep()){ heard=true; api.say('안내를 들려 드려요.'); } };
+      api.stats([['동작',(i+1)+'/'+total],['남은 동작',(total-1-i)+'개'],['난이도',api.diff]]);
+      api.foot([
+        { label:'이전 동작', icon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>', fn:prev },
+        { label: (i===total-1?'완료':'다음 동작'), cls:'main', fn:next,
+          icon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>' }
+      ]);
+      tone(520+i*40,0.45,0.09);
+    }
+
+    function go(n){
+      if(n<0){ api.say('첫 번째 동작이에요.'); return; }
+      if(n>=total){ finish(); return; }
+      i=n; render();
+      if(heard) api.after(speakStep, 300);
+    }
+    function prev(){ go(i-1); }
+    function next(){ if(i>=total-1){ finish(); } else { go(i+1); } }
+
+    function finish(){
+      stopVoice();
+      var total2=total;
+      api.finish({ stars:3, headline:'손가락 체조를 마치셨어요',
+        sub: total2+'가지 동작을 끝까지 따라 하셨어요',
+        rows:[['따라 한 동작', total2+'가지'],['난이도',api.diff]], correct:total2, total:total2 });
+    }
+
+    render();
+  }
+};
+
+/* =====================================================================
    B-1. 사라진 그림
    ===================================================================== */
 function starsFor(correct,total){ var p=total?correct/total:0; return p>=0.99?3:(p>=0.55?2:1); }
@@ -1937,25 +2083,52 @@ function optPhotoBtn(k, withLabel){
     (withLabel===false?'':'<span class="lb">'+NAMES[k]+'</span>')+
     '<span class="tick">'+ICON.check+'</span></button>';
 }
-function gridStyle(n){
-  var cols = n<=4?2:(n===5||n===6?3:3);
-  return 'display:grid;grid-template-columns:repeat('+cols+',minmax(0,1fr));gap:8px;flex:1 1 auto;min-height:0;grid-auto-rows:minmax(0,1fr)';
+/* v3.5 — 그림 격자는 .pgrid 클래스로: 카드를 칸에 꼭 맞게 키우고 행 사이를 12px로 (gridStyle 은 호환용) */
+function gridStyle(n){ return 'class="pgrid" data-n="'+n+'"'; }
+/* 격자 크기 계산: 화면(남는 높이)에 맞춰 가장 큰 정사각 카드가 되는 열 수를 고릅니다. */
+function fitPhotoGrid(g){
+  if(!g) return;
+  var n=parseInt(g.getAttribute('data-n'),10)||g.children.length;
+  var onlyOpt=g.querySelector('.opt') && !g.querySelector('.photo');
+  var W=g.clientWidth, H=g.clientHeight;
+  if(!n || !W || !H) return;
+  if(onlyOpt){ g.style.gridTemplateColumns='repeat('+(n<=3?n:(n===4?2:3))+',minmax(0,1fr))'; return; }
+  var gap=12, best=null;
+  for(var cols=2; cols<=Math.min(4,n); cols++){
+    var rows=Math.ceil(n/cols);
+    if(rows>3) continue;                     /* 세 줄까지만 — 길쭉한 두 줄짜리 띠가 되지 않게 */
+    var size=Math.min((W-(cols-1)*gap)/cols, (H-(rows-1)*gap)/rows);
+    if(!best || size>best.size+0.5) best={cols:cols,size:size};
+  }
+  if(!best) return;
+  var size=Math.max(72,Math.floor(best.size));
+  g.style.gridTemplateColumns='repeat('+best.cols+','+size+'px)';
+  g.style.gridAutoRows=size+'px';
+  var last=g.lastElementChild;
+  if(n>2 && n%best.cols===1 && last){
+    last.style.gridColumn='1 / -1'; last.style.width=size+'px'; last.style.justifySelf='center';
+  }
+}
+function fitGrids(root){
+  (root||document).querySelectorAll('.pgrid').forEach(function(g){ fitPhotoGrid(g); });
 }
 
 GAMES.missing={
   play:function(api){
     var rounds = 3, r=0, correct=0, N = api.diff==='하'?4:(api.diff==='중'?5:5);
     var showMs = api.diff==='하'?4600:(api.diff==='중'?4000:3300);
+    var take=makeBag(KEYS);   /* 한 판 3문제에서 사라지는 그림은 서로 다릅니다 */
     api.tip('그림을 잘 보신 뒤, 빠진 그림 하나를 골라 주세요.');
     api.stats([['문제','1/'+rounds],['맞힌 수','0'],['난이도',api.diff]]);
 
     function round(){
-      var set=pickN(KEYS,N);
-      var missing=set[Math.floor(Math.random()*set.length)];
+      var missing=take(1)[0];
+      var set=shuffle([missing].concat(pickN(KEYS.filter(function(k){ return k!==missing; }),N-1)));
       var others=pickN(KEYS.filter(function(k){ return set.indexOf(k)<0; }),3);
       var opts=shuffle([missing].concat(others));
       api.stage.innerHTML='<div class="prompt">그림을 잘 보세요<small>잠시 뒤 하나가 사라져요</small></div>'+
-        '<div style="'+gridStyle(N)+'">'+set.map(function(k){ return photo(k); }).join('')+'</div>';
+        '<div '+gridStyle(N)+'>'+set.map(function(k){ return photo(k); }).join('')+'</div>';
+      fitGrids(api.stage);
       api.after(function(){
         api.stage.innerHTML='<div class="prompt">어떤 그림이 사라졌나요?<small>아래에서 하나를 골라 주세요</small></div>'+
           '<div class="opts">'+opts.map(function(k){ return optPhotoBtn(k); }).join('')+'</div>';
@@ -2015,7 +2188,8 @@ GAMES.order={
     function askSeq(){
       api.stage.innerHTML='<div class="prompt">차례대로 눌러 주세요<small>먼저 나온 그림부터</small></div>'+
         '<div class="pdots" id="odots">'+seq.map(function(_,i){ return '<i class="'+(i===0?'now':'')+'"></i>'; }).join('')+'</div>'+
-        '<div style="'+gridStyle(len)+'">'+shuffle(seq).map(function(k){ return '<button type="button" class="opt" data-k="'+k+'"><span class="ph">'+cardImg(k)+'</span><span class="lb">'+NAMES[k]+'</span></button>'; }).join('')+'</div>';
+        '<div '+gridStyle(len)+'>'+shuffle(seq).map(function(k){ return '<button type="button" class="opt" data-k="'+k+'"><span class="ph">'+cardImg(k)+'</span><span class="lb">'+NAMES[k]+'</span></button>'; }).join('')+'</div>';
+      fitGrids(api.stage);
       paintDots();
       api.stage.querySelectorAll('.opt').forEach(function(b){
         b.onclick=function(){
@@ -2149,13 +2323,15 @@ GAMES.novel={
     var rounds=3, r=0, correct=0;
     var baseN = api.diff==='하'?3:(api.diff==='중'?4:4);
     var showMs = api.diff==='하'?3400:(api.diff==='중'?2900:2400);
+    var take=makeBag(KEYS);   /* 한 판 3문제에서 새로 나오는 그림은 서로 다릅니다 */
     api.tip('처음 그림을 기억한 뒤, 새로 나온 그림 하나를 골라 주세요.');
     api.stats([['문제','1/'+rounds],['맞힌 수','0'],['난이도',api.diff]]);
     function round(){
-      var base=pickN(KEYS,baseN);
-      var fresh=pickN(KEYS.filter(function(k){ return base.indexOf(k)<0; }),1)[0];
+      var fresh=take(1)[0];
+      var base=pickN(KEYS.filter(function(k){ return k!==fresh; }),baseN);
       api.stage.innerHTML='<div class="prompt">이 그림들을 잘 보세요<small>다음에 한 장이 더 나와요</small></div>'+
-        '<div style="'+gridStyle(baseN)+'">'+base.map(function(k){ return photo(k); }).join('')+'</div>';
+        '<div '+gridStyle(baseN)+'>'+base.map(function(k){ return photo(k); }).join('')+'</div>';
+      fitGrids(api.stage);
       api.after(function(){
         var all=shuffle(base.concat([fresh]));
         api.stage.innerHTML='<div class="prompt">처음에 없던 그림은?<small>새로 나온 그림 하나를 골라 주세요</small></div>'+
@@ -2201,8 +2377,9 @@ GAMES.shopping={
       var rest=pickN(KEYS.filter(function(k){ return list.indexOf(k)<0; }), gridN-listN);
       pool=shuffle(list.concat(rest));
       api.stage.innerHTML='<div class="prompt">오늘 살 물건이에요<small>잠시 뒤 진열대가 열려요</small></div>'+
-        '<div style="'+gridStyle(listN)+'">'+list.map(function(k){ return photo(k); }).join('')+'</div>'+
+        '<div '+gridStyle(listN)+'>'+list.map(function(k){ return photo(k); }).join('')+'</div>'+
         '<p class="note">그림과 이름을 함께 기억해 보세요</p>';
+      fitGrids(api.stage);
       api.after(show, showMs);
     }
     function show(){
@@ -2254,11 +2431,12 @@ GAMES.count={
     var rounds=3, r=0, correct=0;
     var flash = api.diff==='하'?2600:(api.diff==='중'?2200:1800);
     var range = api.diff==='하'?[3,5]:(api.diff==='중'?[4,6]:[5,7]);
+    var take=makeBag(KEYS);   /* 문제마다 그림이 겹치지 않게 고르게 나눠 씁니다 */
     api.tip('그림이 몇 개였는지 세어 보세요.');
     api.stats([['문제','1/'+rounds],['맞힌 수','0'],['난이도',api.diff]]);
     function round(){
       var n=range[0]+Math.floor(Math.random()*(range[1]-range[0]+1));
-      var set=pickN(KEYS,n);
+      var set=take(n);
       var slots=shuffle([0,1,2,3,4,5,6,7,8]).slice(0,n);
       var h='';
       for(var i=0;i<9;i++){
@@ -2266,7 +2444,8 @@ GAMES.count={
         h+= idx>=0 ? '<span class="photo">'+cardImg(set[idx])+'</span>' : '<span class="photo" style="background:var(--sage);opacity:.45"></span>';
       }
       api.stage.innerHTML='<div class="prompt">몇 개일까요?<small>잠깐 보여 드려요</small></div>'+
-        '<div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">'+h+'</div>';
+        '<div class="pgrid" data-n="9">'+h+'</div>';
+      fitGrids(api.stage);
       api.after(function(){
         var opts=shuffle([n, n+1, n-1, n+2].filter(function(v,i,a){ return v>0 && a.indexOf(v)===i; })).slice(0,4);
         if(opts.length<3){ opts=shuffle([n,n+1,n-1]); }
@@ -2303,10 +2482,11 @@ GAMES.recall={
   play:function(api){
     var rounds=4, r=0, correct=0;
     var flash = api.diff==='하'?1900:(api.diff==='중'?1500:1100);
+    var take=makeBag(KEYS);   /* 한 판 4문제의 정답 그림은 서로 다릅니다 */
     api.tip('방금 본 그림을 네 장 중에서 찾아 주세요.');
     api.stats([['문제','1/'+rounds],['맞힌 수','0'],['난이도',api.diff]]);
     function round(){
-      var k=pickN(KEYS,1)[0];
+      var k=take(1)[0];
       var others=pickN(KEYS.filter(function(x){ return x!==k; }),3);
       api.stage.innerHTML='<div class="prompt">이 그림을 기억하세요<small>곧 사라져요</small></div>'+
         '<div class="center" style="flex:1;min-height:0"><span class="photo" style="width:min(88vw,360px);height:min(88vw,360px);border-radius:30px">'+cardImg(k)+'<span class="nm" style="font-size:19px">'+NAMES[k]+'</span></span></div>';
@@ -2344,10 +2524,11 @@ GAMES.recall={
 GAMES.namepic={
   play:function(api){
     var rounds=4, r=0, correct=0;
+    var take=makeBag(KEYS);   /* 한 판 4문제의 정답 그림은 서로 다릅니다 */
     api.tip('글자로 나온 이름에 맞는 그림을 골라 주세요.');
     api.stats([['문제','1/'+rounds],['맞힌 수','0'],['난이도',api.diff]]);
     function round(){
-      var k=pickN(KEYS,1)[0];
+      var k=take(1)[0];
       var others=pickN(KEYS.filter(function(x){ return x!==k; }),3);
       api.stage.innerHTML='<div class="prompt">‘'+NAMES[k]+'’ 그림을 찾아 주세요<small>이름을 소리 내어 읽어 보세요</small></div>'+
         '<div class="opts">'+shuffle([k].concat(others)).map(function(x){ return optPhotoBtn(x,false); }).join('')+'</div>';
