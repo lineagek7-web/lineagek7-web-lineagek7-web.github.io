@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <!--
-  기억 정원 · v3.2 (풀스크린 · 대형 터치 + 동요 8곡)  (단일 파일 · Vanilla HTML/CSS/JS · 외부 CDN 없음, 오프라인 실행)
+  기억 정원 · v3.3 (피아노 건반 2줄 4×2 대형 패드 + 그림 잘림 방지)  (단일 파일 · Vanilla HTML/CSS/JS · 외부 CDN 없음, 오프라인 실행)
+  · v3.2 풀스크린·대형 터치 계승 + 피아노 건반을 2줄(윗줄 도·레·미·파 / 아랫줄 솔·라·시·높은도) 패드형으로 재배치
+  · v3.3: 게임 속 그림을 object-fit:contain으로 — 작은 화면(360×640)에서도 사진이 잘리지 않음
   · v3.1 노안·백내장 시인성 계승 + 놀이 화면을 화면 높이에 꽉 차게(글씨칸 축소, 보드·건반 확대)
   · 동요 피아노 8곡(학교종·나비야·고향의 봄·작은 별·산토끼·퐁당퐁당·비행기·따르릉 자전거) + 건반 높이 화면의 60% 이상
   · 디자인 토큰: 딥 포레스트 #1C4A38 · 웜 크림 #EDE6D8 · 미색 카드 #F9F4EA · 골드 #B8892F
@@ -15,7 +17,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1C4A38">
-<meta name="description" content="기억 정원 — 60~80대를 위한 기억력·인지능력 앱 v3.2">
+<meta name="description" content="기억 정원 — 60~80대를 위한 기억력·인지능력 앱 v3.3">
 <title>기억 정원</title>
 <style>
 /* ---------- 폰트 ---------- */
@@ -443,7 +445,7 @@ h1:focus{outline:none}
 .scene svg{width:100%;height:auto;max-height:100%;display:block}
 
 /* --- 🎹 동요 피아노: 건반이 화면의 60% 이상 --- */
-#pStage .piano-top{display:flex;flex-direction:column;gap:7px;flex:none}
+#pStage .piano-top{display:flex;flex-direction:column;gap:7px;flex:0 0 auto;margin-top:auto}
 #pStage .pkrow{display:flex;gap:7px}
 #pStage .pkbtn{flex:1 1 0;min-width:0;min-height:54px;padding:0 8px;border-radius:15px;background:var(--card);
   border:var(--line);box-shadow:var(--sh-1);display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;
@@ -453,9 +455,14 @@ h1:focus{outline:none}
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pStage .pkbtn svg{flex:none;color:var(--ink-2)}
 #pStage .pkbtn:active{background:var(--sage)}
-#pStage .nota{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;min-height:0;padding:0;flex:none}
-#pStage .nota span{min-width:0;flex:0 1 auto;height:44px;padding:0 10px;border-radius:11px;font-size:19px;font-weight:800;
-  display:flex;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--hair);color:var(--ink-2)}
+#pStage .nota{display:flex;flex-direction:column;justify-content:center;gap:9px;min-height:0;padding:12px 10px;
+  flex:0 0 auto;overflow:hidden;background:var(--card);border:var(--line);border-radius:18px;box-shadow:var(--sh-1)}
+#pStage .nota .nly{font-family:var(--serif);font-size:19px;font-weight:700;color:var(--ink-2);text-align:center;
+  letter-spacing:-.02em;line-height:1.24;flex:none;padding:0 6px}
+#pStage .nota .nch{display:flex;gap:6px;justify-content:center;align-items:center;align-content:center;flex-wrap:wrap;min-height:0;flex:0 0 auto;overflow:hidden}
+#pStage .nota .nch span{flex:1 1 36px;min-width:0;max-width:74px;height:clamp(42px,6.2vh,54px);padding:0 6px;border-radius:14px;
+  font-size:clamp(19px,5.4vw,23px);font-weight:800;
+  display:flex;align-items:center;justify-content:center;background:var(--card-2);border:1px solid var(--hair);color:var(--ink-2)}
 #pStage .nota span.done{background:var(--sage);color:var(--forest);border-color:var(--sage-2)}
 #pStage .nota span.now{background:var(--gold);color:#fff;border-color:var(--gold);box-shadow:0 6px 14px -8px rgba(184,137,47,.9);transform:scale(1.06)}
 #pStage .pline{display:flex;align-items:center;gap:8px;flex:none;min-height:24px}
@@ -464,22 +471,46 @@ h1:focus{outline:none}
 #pStage .pline .pt{font-size:15.5px;font-weight:600;color:var(--ink-2);line-height:1.22;flex:1;min-width:0;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #pStage .pline .pt b{color:var(--forest)}
-#pStage .keys{display:flex;gap:3px;padding:4px;border-radius:16px;flex:1 1 auto;min-height:0;
-  background:linear-gradient(180deg,#F0E9D9,#E3D8C1);border:var(--line);box-shadow:var(--sh-2)}
-#pStage .key{flex:1 1 0;width:0;height:auto;min-width:0;border-radius:7px 7px 11px 11px;
-  background:linear-gradient(180deg,#FEFBF3 0%,#F6EFDD 68%,#EBE1C9 100%);
-  border:1px solid #D9C9A9;border-left:2px solid #D2C2A1;border-bottom-width:5px;
-  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:22px;
-  font-size:clamp(21px,7vw,30px);font-weight:800;color:var(--ink-2);letter-spacing:-.03em;
-  box-shadow:0 3px 0 rgba(212,196,166,.95);cursor:pointer;transition:background .1s ease,transform .06s ease,box-shadow .1s ease}
-#pStage .key b{font-size:12.5px;font-weight:700;color:var(--ink-3);margin-top:2px;opacity:.8}
-#pStage .key.on{background:linear-gradient(180deg,#FBE9BC,#EBC97F);border-color:var(--gold);color:#63430A;
-  box-shadow:inset 0 0 0 4px rgba(184,137,47,.30),0 3px 0 #D6BE86;transform:translateY(-2px)}
-#pStage .key.on b{color:#63430A;opacity:1}
-#pStage .key.hit{transform:translateY(4px)}
-#pStage .key.ok{background:linear-gradient(180deg,#E2EDDB,#D2E1C8);border-color:#B2CBA4}
-#pStage .pianofoot{display:flex;gap:8px;flex:none}
+/* v3.3 — 건반 2줄(4×2) 대형 패드: 윗줄 도~파 · 아랫줄 솔~높은도 */
+#pStage .keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));
+  gap:6px;padding:5px;margin:0 -5px;border-radius:20px;flex:1 1 auto;height:auto;min-height:196px;max-height:372px;
+  background:linear-gradient(180deg,#F2EBDB 0%,#EBE2CE 48%,#E1D6BE 100%);border:var(--line);box-shadow:var(--sh-2)}
+#pStage .key{width:auto;height:auto;min-width:0;min-height:0;padding:4px 4px 10px;border-radius:13px 13px 16px 16px;
+  background:linear-gradient(180deg,#FFFCF5 0%,#F9F2E2 60%,#EEE4CD 100%);
+  border:1px solid #DACAA9;border-bottom:5px solid #D3C3A2;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-size:clamp(28px,8.2vw,34px);font-weight:800;color:var(--ink);letter-spacing:-.03em;line-height:1;
+  box-shadow:0 3px 0 rgba(206,189,158,.9), inset 0 2px 0 rgba(255,255,255,.8);
+  cursor:pointer;transition:background .1s ease,transform .06s ease,box-shadow .1s ease}
+#pStage .key span{display:block}
+#pStage .key b{font-size:13.5px;font-weight:700;color:var(--ink-3);margin-top:0;opacity:.72;letter-spacing:0}
+#pStage .key.on{background:linear-gradient(180deg,#FDEFC7,#EECD86);border-color:#C59B43;border-bottom-color:#BE9340;color:#5C3D06;
+  box-shadow:0 3px 0 #D6BE86, inset 0 0 0 4px rgba(184,137,47,.30), inset 0 2px 0 rgba(255,255,255,.6), 0 0 26px rgba(197,155,67,.34);
+  transform:translateY(-2px)}
+#pStage .key.on b{color:#5C3D06;opacity:1}
+#pStage .key.hit{transform:translateY(4px);box-shadow:0 0 0 rgba(0,0,0,0), inset 0 3px 8px rgba(120,95,40,.20)}
+#pStage .key.ok{background:linear-gradient(180deg,#E7F1DF,#D7E5CC);border-color:#B2CBA4;border-bottom-color:#A6C296}
+#pStage .pianofoot{display:flex;gap:8px;flex:0 0 auto;margin-bottom:auto}
 #pStage .pianofoot .btn{flex:1;min-height:50px;font-size:16px;border-radius:14px;gap:6px}
+
+/* =====================================================================
+   v3.3 — 그림이 잘리지 않게 (object-fit: contain) + 높이 넘침·잘림 방지
+   · 사진·카드 그림은 카드 틀 안에 비율 그대로 꽉 맞춤(넘치거나 잘리지 않음)
+   · 놀이 화면에서는 그림 영역만 줄어들고, 제목·안내 글씨와 하단 버튼은 고정
+   ===================================================================== */
+.photo{background:#F1E5D6;min-width:0;min-height:0}
+.photo img,.grid>.photo img{width:100%;height:100%;object-fit:contain;object-position:center;display:block;min-width:0;min-height:0}
+.opt{min-width:0;min-height:0}
+.opt .ph{background:#F1E5D6;min-width:0;min-height:0}
+.opt .ph img{width:100%;height:100%;object-fit:contain;object-position:center;display:block;min-width:0;min-height:0}
+.card-btn,.card-btn .in,.face{min-width:0;min-height:0}
+.front{background:#F6F0E3}
+.front img{width:100%;height:100%;object-fit:contain;object-position:center;display:block;min-width:0;min-height:0}
+.th .r3>span img,.th-grid9 i img{object-fit:contain;background:#F1E5D6}
+/* 그림만 유연하게, 글씨·하단 액션 바는 자리 고정 */
+#s-play .ghead,#s-play .stats,#s-play .cbar,#s-play .gfoot{flex:0 0 auto}
+#s-play .stage>.grid,#s-play .stage>.opts,#s-play .stage>.board,#s-play .stage>.scenes,
+#s-play .stage>.grid>*,#s-play .stage>.opts>*,#s-play .stage>.board>*{min-height:0;min-width:0}
 
 /* 곡 고르기 시트 */
 .songgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
@@ -492,8 +523,9 @@ h1:focus{outline:none}
 .songbtn.on small{color:var(--gold-l)}
 
 @media (max-height:700px){
-  #pStage .key{font-size:clamp(19px,6vw,26px);padding-bottom:9px}
-  #pStage .nota span{height:38px;font-size:17px}
+  #pStage .key{font-size:clamp(26px,7.4vw,30px);padding-bottom:8px}
+  #pStage .key b{font-size:12.5px}
+  #pStage .nota span{height:clamp(38px,6vh,46px);font-size:19px}
   #pStage .pkbtn{min-height:48px}
 }
 
@@ -665,7 +697,7 @@ h1:focus{outline:none}
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
     </a>
     <h1 id="h-design">디자인 규칙</h1>
-    <span class="tag">v3.2</span>
+    <span class="tag">v3.3</span>
   </div>
   <div class="dwrap" style="display:flex;flex-direction:column;gap:12px;margin-top:16px">
     <div class="dbox"><b>색 6가지</b><div class="dgrid" id="swatches"></div></div>
@@ -1392,10 +1424,11 @@ GAMES.piano={
     function paintNota(upTo, curIdx){
       var box=el('nota'); if(!box) return;
       var seq=st.seg||st.segs[0]||[];
-      box.innerHTML=seq.map(function(n,i){
+      var chips=seq.map(function(n,i){
         var cls = i<upTo ? 'done' : (i===curIdx ? 'now' : '');
         return '<span class="'+cls+'">'+SOLFA[n-1]+'</span>';
       }).join('');
+      box.innerHTML='<div class="nly">'+SONGS[st.song].lyric+'</div><div class="nch">'+chips+'</div>';
     }
     function light(n,on){ var k=api.stage.querySelector('.key[data-n="'+n+'"]'); if(k) k.classList.toggle('on',on); }
     function clearLights(){ Array.prototype.forEach.call(api.stage.querySelectorAll('.key'), function(k){ k.classList.remove('on','ok'); }); }
