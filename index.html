@@ -2793,8 +2793,8 @@ GAMES.flag={
       api.stage.innerHTML=
         '<div class="fw">'+
           '<div class="fcard">'+
-            '<div class="fq" id="fq">지금부터 지시를 시작해요</div>'+
-            '<div class="fs" id="fs">잘 듣고, 맞는 것만 눌러 주세요</div>'+
+            '<div class="fq" id="fq">깃발 지시를 잘 들어 보세요</div>'+
+            '<div class="fs" id="fs">맞는 깃발만 누르면 돼요</div>'+
             '<div class="frule" id="frule" style="display:none">지금은 반대로! 청기 ↔ 백기</div>'+
           '</div>'+
           '<div class="fbtns">'+
@@ -2858,7 +2858,8 @@ GAMES.flag={
       playAudio(t.say);
     }
     function pick(a, btn){
-      if(locked || !cur) return;
+      if(!cur){ api.say('안내를 마저 듣고, 지시가 나오면 눌러 주세요.'); return; }
+      if(locked) return;
       locked=true;
       var ans=answerOf(cur);
       lockAll(true);
