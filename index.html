@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <!--
-  기억 정원 · v3.9 (놀이 17가지 · 청기 백기 · 실사 틀린 그림 5세트 · 사람 같은 여성 안내 음성 · 백내장 눈부심 저감 + 어두운 화면)  (단일 파일 · Vanilla HTML/CSS/JS · 외부 CDN 없음, 오프라인 실행)
+  기억 정원 · v3.9.1 (놀이 17가지 · 청기 백기 · 실사 틀린 그림 5세트 · 사람 같은 여성 안내 음성 · 백내장 눈부심 저감 + 어두운 화면)  (단일 파일 · Vanilla HTML/CSS/JS · 외부 CDN 없음, 오프라인 실행)
+  · v3.9.1: 청기 백기 화면 비율 — 위 청기·백기 카드를 조금 줄이고(높이 약 10~13%), 아래 「손 내리기」 버튼을
+          약 두 배로 키우고(56→99/108/116px) 손 그림도 34→44~52px로 확대해 한눈에 보이게 함
   · v3.9: ① 틀린 그림 찾기 정답 원·터치 좌표 버그 수정 — 그림 상자(.pwrap)를 그림 비율(4:3) 그대로 JS로 잡아
           좁은 화면에서 그림이 잘려도 원과 터치가 그림 픽셀과 정확히 일치(fitScenes) + 3세트 좌표 픽셀 diff 재계산
           ② 틀린 그림 2세트 추가(정원 꽃밭 나무 벤치 · 정갈한 집밥 식탁) → 5세트 15곳, 정답 설명 음성 6개 추가
@@ -46,7 +48,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1C4A38">
-<meta name="description" content="기억 정원 — 60~80대를 위한 기억력·인지능력 앱 v3.9">
+<meta name="description" content="기억 정원 — 60~80대를 위한 기억력·인지능력 앱 v3.9.1">
 <title>기억 정원</title>
 <script>/* v3.8 — 어두운 화면(백내장 모드)을 첫 그림 전에 적용해 흰 화면이 번쩍이지 않게 */
 try{var _t=localStorage.getItem('mg_theme');if(_t){try{_t=JSON.parse(_t);}catch(e){}}if(_t==='dark'){document.documentElement.setAttribute('data-theme','dark');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#121B17');}}catch(e){}
@@ -71,6 +73,7 @@ try{var _t=localStorage.getItem('mg_theme');if(_t){try{_t=JSON.parse(_t);}catch(
   --serif:'Gowun Batang','Noto Serif KR','Noto Serif CJK KR','AppleMyungjo',serif;
   --sans:'Pretendard','Apple SD Gothic Neo','Noto Sans KR','Noto Sans CJK KR','Malgun Gothic',system-ui,sans-serif;
   --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+  --mg-down-icon:clamp(44px,11.4vw,52px);   /* v3.9.1 청기 백기 — 손 내리기 아이콘 크기 */
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--paper);overscroll-behavior:none;
@@ -761,9 +764,10 @@ h1:focus{outline:none}
   background:linear-gradient(180deg,#4E86B6 0%,#356692 52%,#254C71 100%);}
 #pStage .fbtn.white{border:1px solid #C7B58C;color:#2A2418;
   background:linear-gradient(180deg,#F3E8CE 0%,#E8D9B9 52%,#DCCBA6 100%);}
-#pStage .fbtn.down{grid-column:1/-1;min-height:64px;flex-direction:row;gap:9px;border:1.5px solid rgba(20,33,27,.12);
-  background:var(--sage);color:var(--forest);box-shadow:var(--sh-1)}
-#pStage .fbtn.down .fn{font-size:clamp(20px,5.4vw,23px)}
+#pStage .fbtn.down{grid-column:1/-1;min-height:0;height:clamp(92px,15.5vh,116px);flex-direction:row;gap:12px;
+  border:1.5px solid rgba(20,33,27,.12);background:var(--sage);color:var(--forest);box-shadow:var(--sh-1)}
+#pStage .fbtn.down .fi svg{width:var(--mg-down-icon);height:var(--mg-down-icon)}
+#pStage .fbtn.down .fn{font-size:clamp(22px,6vw,26px)}
 #pStage .fbtn:active{transform:translateY(2px)}
 #pStage .fbtn.ok{outline:4px solid var(--gold);outline-offset:-1px;box-shadow:0 0 0 6px rgba(197,155,67,.18), var(--sh-2)}
 #pStage .fbtn.no{opacity:.45;animation:shake .42s ease}
@@ -776,7 +780,7 @@ h1:focus{outline:none}
   #pStage .fcard .fq{font-size:25px}
   #pStage .fbtn .fn{font-size:24px}
   #pStage .fbtn .fv{font-size:13.5px}
-  #pStage .fbtn.down{min-height:56px}
+  #pStage .fbtn.down{height:clamp(90px,15.5vh,108px)}
 }
 
 /* =====================================================================
@@ -1075,7 +1079,7 @@ html[data-theme="dark"],html[data-theme="dark"] body{background:#121B17}
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
     </a>
     <h1 id="h-design">디자인 규칙</h1>
-    <span class="tag">v3.9</span>
+    <span class="tag">v3.9.1</span>
   </div>
   <div class="dwrap" style="display:flex;flex-direction:column;gap:12px;margin-top:16px">
     <div class="dbox"><b>색 6가지</b><div class="dgrid" id="swatches"></div></div>
@@ -2804,7 +2808,7 @@ window.addEventListener('orientationchange', function(){ setTimeout(function(){ 
 var FLAG_FACE={
   blue:'<svg width="52" height="52" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="13.5" y="7" width="4" height="50" rx="2" fill="currentColor" opacity=".75"/><path d="M17.5 10h32l-7 12 7 12h-32z" fill="currentColor"/></svg>',
   white:'<svg width="52" height="52" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="13.5" y="7" width="4" height="50" rx="2" fill="currentColor" opacity=".55"/><path d="M17.5 10h32l-7 12 7 12h-32z" fill="#F7EFDA" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
-  down:'<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.4a1.7 1.7 0 0 1 3.4 0V11"/><path d="M12.4 10.4V9a1.6 1.6 0 0 1 3.2 0v2"/><path d="M15.6 11.4v-1a1.5 1.5 0 0 1 3 0v4.4c0 3.2-2.1 5.2-5.2 5.2h-1.7c-1.6 0-2.7-.6-3.7-1.9L5 14.3a1.6 1.6 0 0 1 2.4-2.1L9 13.8"/></svg>'
+  down:'<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5.4a1.7 1.7 0 0 1 3.4 0V11"/><path d="M12.4 10.4V9a1.6 1.6 0 0 1 3.2 0v2"/><path d="M15.6 11.4v-1a1.5 1.5 0 0 1 3 0v4.4c0 3.2-2.1 5.2-5.2 5.2h-1.7c-1.6 0-2.7-.6-3.7-1.9L5 14.3a1.6 1.6 0 0 1 2.4-2.1L9 13.8"/></svg>'
 };
 var FLAG_TXT={
   go_blue:{q:'청기 올리세요.', say:'flag_blue'},
