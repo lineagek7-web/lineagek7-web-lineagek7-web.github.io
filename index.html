@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <!--
-  기억 정원 · v3.8 (놀이 17가지 · 청기 백기 · 실사 틀린 그림 v4 · 사람 같은 여성 안내 음성 · 백내장 눈부심 저감 + 어두운 화면)  (단일 파일 · Vanilla HTML/CSS/JS · 외부 CDN 없음, 오프라인 실행)
+  기억 정원 · v3.9 (놀이 17가지 · 청기 백기 · 실사 틀린 그림 5세트 · 사람 같은 여성 안내 음성 · 백내장 눈부심 저감 + 어두운 화면)  (단일 파일 · Vanilla HTML/CSS/JS · 외부 CDN 없음, 오프라인 실행)
+  · v3.9: ① 틀린 그림 찾기 정답 원·터치 좌표 버그 수정 — 그림 상자(.pwrap)를 그림 비율(4:3) 그대로 JS로 잡아
+          좁은 화면에서 그림이 잘려도 원과 터치가 그림 픽셀과 정확히 일치(fitScenes) + 3세트 좌표 픽셀 diff 재계산
+          ② 틀린 그림 2세트 추가(정원 꽃밭 나무 벤치 · 정갈한 집밥 식탁) → 5세트 15곳, 정답 설명 음성 6개 추가
+          ③ 청기 백기 음성 겹침 수정 — 정답·오답 음성이 끝난 뒤 0.8초 쉬고 다음 지시(첫 안내 뒤도 0.9초)
   · v3.8: ① 틀린 그림 찾기를 실사 사진 3세트 v4(툇마루 다과상 · 시골 마당 장독대 · 햇살 드는 거실)로 전면 교체 —
           힌트 버튼(아직 못 찾은 한 곳에 부드러운 강조 링) · 정답 설명 문구와 음성 안내 · 위아래 두 그림 모두 터치 인정 ·
           정답이 가까이 붙은 곳(거실 찻잔·귤)은 누른 지점에서 가장 가까운 미발견 정답으로 판정
@@ -42,7 +46,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1C4A38">
-<meta name="description" content="기억 정원 — 60~80대를 위한 기억력·인지능력 앱 v3.8">
+<meta name="description" content="기억 정원 — 60~80대를 위한 기억력·인지능력 앱 v3.9">
 <title>기억 정원</title>
 <script>/* v3.8 — 어두운 화면(백내장 모드)을 첫 그림 전에 적용해 흰 화면이 번쩍이지 않게 */
 try{var _t=localStorage.getItem('mg_theme');if(_t){try{_t=JSON.parse(_t);}catch(e){}}if(_t==='dark'){document.documentElement.setAttribute('data-theme','dark');var _m=document.querySelector('meta[name="theme-color"]');if(_m)_m.setAttribute('content','#121B17');}}catch(e){}
@@ -473,8 +477,11 @@ h1:focus{outline:none}
 .scenes{display:flex;flex-direction:column;gap:7px;flex:1 1 auto;min-height:0}
 .scene{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;background:var(--card-2)}
 .scene svg{width:100%;height:auto;max-height:100%;display:block}
-.scene .pwrap{position:relative;display:inline-block;line-height:0;max-width:100%;max-height:100%}
-.scene .pwrap img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+/* v3.9 — 그림 상자 크기를 그림 비율(4:3) 그대로 JS(fitScenes)가 잡는다.
+   예전 max-height:100% 는 상자만 줄이고 그림은 가로 폭대로 그려져,
+   좁은 화면에서 정답 원·터치 좌표가 그림과 어긋났다. */
+.scene .pwrap{position:relative;display:block;flex:0 0 auto;line-height:0;margin:0 auto}
+.scene .pwrap img{display:block;width:100%;height:100%}
 .dring{position:absolute;transform:translate(-50%,-50%);box-sizing:border-box;border:3px solid #C59B43;
   border-radius:50%;background:rgba(197,155,67,.16);box-shadow:0 0 0 2px rgba(246,238,221,.55);pointer-events:none;z-index:3}
 
@@ -1068,7 +1075,7 @@ html[data-theme="dark"],html[data-theme="dark"] body{background:#121B17}
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
     </a>
     <h1 id="h-design">디자인 규칙</h1>
-    <span class="tag">v3.8</span>
+    <span class="tag">v3.9</span>
   </div>
   <div class="dwrap" style="display:flex;flex-direction:column;gap:12px;margin-top:16px">
     <div class="dbox"><b>색 6가지</b><div class="dgrid" id="swatches"></div></div>
@@ -1198,7 +1205,14 @@ var AUD_TEXT={
   spot_2_3:'고무신 한 켤레가, 한 짝만 남았어요.',
   spot_3_1:'소파에 있던 초록 쿠션이 사라졌어요.',
   spot_3_2:'찻잔이 두 개에서 한 개로 줄었어요.',
-  spot_3_3:'탁자 위에 귤 두 개가 새로 생겼어요.'
+  spot_3_3:'탁자 위에 귤 두 개가 새로 생겼어요.',
+  /* v3.9 — 새 2세트 정답 설명 */
+  spot_4_1:'벤치 위에 나무 바구니가 새로 생겼어요.',
+  spot_4_2:'꽃 화분이 세 개에서 네 개로 늘었어요.',
+  spot_4_3:'벤치 옆에 있던 물뿌리개가 사라졌어요.',
+  spot_5_1:'콩나물무침 접시가 사라졌어요.',
+  spot_5_2:'김치 접시가 사라졌어요.',
+  spot_5_3:'보리차 잔이 하나에서 두 개로 늘었어요.'
 };
 function audEl(){
   if(AUD.el===null){
@@ -1441,7 +1455,7 @@ var META = [
   { id:'follow',   name:'나를 따라해 보세요',   mins:'약 3분', group:1, isNew:true },
   { id:'flag',     name:'청기 백기',            mins:'약 2분', group:1, isNew:true },
   { id:'match',    name:'같은 그림 찾기',       mins:'약 3분', group:1 },
-  { id:'spot',     name:'틀린 그림 찾기',       mins:'약 2분', group:1, isNew:true },
+  { id:'spot',     name:'틀린 그림 찾기',       mins:'약 4분', group:1, isNew:true },
   { id:'missing',  name:'사라진 그림',          mins:'약 2분', group:1 },
   { id:'order',    name:'그림 순서',            mins:'약 3분', group:1 },
   { id:'place',    name:'그림 자리',            mins:'약 3분', group:1 },
@@ -2227,36 +2241,53 @@ GAMES.piano={
 };
 
 /* =====================================================================
-   A-2. 틀린 그림 찾기 — 실사 사진 3세트 (v3.8 · 제미니 생성 짝 사진)
+   A-2. 틀린 그림 찾기 — 실사 사진 5세트 (v3.9 · 제미니 생성 짝 사진)
    ===================================================================== */
 
 var DIFF_SCENES=[
   {id:'kitchen_dasik', title:'툇마루 다과상',
    a:'assets/diff_01_kitchen.jpg', b:'assets/diff_01_kitchen_b.jpg',
    spots:[
-     {x:25.3,y:37.7,r:9.0, label:'주전자 등나무 손잡이가 없어짐', say:'spot_1_1'},
-     {x:62.8,y:56.7,r:8.0, label:'귤이 3개 → 4개로 하나 늘어남', say:'spot_1_2'},
-     {x:63.9,y:83.2,r:11.0, label:'나무 바닥의 안경이 사라짐', say:'spot_1_3'}
+     {x:25.6,y:38.0,r:9.0, label:'주전자 등나무 손잡이가 없어짐', say:'spot_1_1'},
+     {x:63.1,y:56.6,r:7.0, label:'귤이 3개 → 4개로 하나 늘어남', say:'spot_1_2'},
+     {x:63.7,y:82.8,r:10.0, label:'나무 바닥의 안경이 사라짐', say:'spot_1_3'}
    ]},
   {id:'yard_jangdok', title:'시골 마당 장독대',
    a:'assets/diff_02_yard.jpg', b:'assets/diff_02_yard_b.jpg',
    spots:[
-     {x:61.0,y:58.8,r:8.5, label:'작은 장독 하나가 없어짐 (3개 → 2개)', say:'spot_2_1'},
-     {x:86.2,y:68.5,r:7.5, label:'광주리 옆에 늙은 호박이 생김', say:'spot_2_2'},
-     {x:26.6,y:81.1,r:8.5, label:'고무신이 한 켤레 → 한 짝만 남음', say:'spot_2_3'}
+     {x:60.0,y:58.1,r:7.5, label:'작은 장독 하나가 없어짐 (3개 → 2개)', say:'spot_2_1'},
+     {x:86.1,y:68.2,r:6.5, label:'광주리 옆에 늙은 호박이 생김', say:'spot_2_2'},
+     {x:26.2,y:81.7,r:7.5, label:'고무신이 한 켤레 → 한 짝만 남음', say:'spot_2_3'}
    ]},
   {id:'livingroom_tea', title:'햇살 드는 거실',
    a:'assets/diff_03_livingroom.jpg', b:'assets/diff_03_livingroom_b.jpg',
    spots:[
-     {x:54.0,y:52.5,r:8.5, label:'소파의 초록 쿠션이 없어짐', say:'spot_3_1'},
-     {x:60.0,y:78.0,r:6.0, label:'찻잔이 2개 → 1개 (오른쪽 찻잔이 없어짐)', say:'spot_3_2'},
-     {x:53.5,y:79.3,r:6.0, label:'탁자 위에 귤 2개가 생김', say:'spot_3_3'}
+     {x:51.5,y:55.3,r:9.0, label:'소파의 초록 쿠션이 없어짐', say:'spot_3_1'},
+     {x:60.8,y:77.3,r:5.5, label:'찻잔이 2개 → 1개 (오른쪽 찻잔이 없어짐)', say:'spot_3_2'},
+     {x:54.6,y:79.5,r:5.0, label:'탁자 위에 귤 2개가 생김', say:'spot_3_3'}
+   ]},
+  /* v3.9 — 새 2세트 */
+  {id:'garden_bench', title:'정원 꽃밭 나무 벤치',
+   a:'assets/diff_04_bench.jpg', b:'assets/diff_04_bench_b.jpg',
+   spots:[
+     {x:68.0,y:47.4,r:8.0, label:'벤치 위에 나무 바구니가 새로 생김', say:'spot_4_1'},
+     {x:22.0,y:73.5,r:7.5, label:'꽃 화분이 3개 → 4개로 하나 늘어남', say:'spot_4_2'},
+     {x:69.0,y:76.5,r:11.0, label:'벤치 오른쪽 물뿌리개가 사라짐', say:'spot_4_3'}
+   ]},
+  {id:'home_table', title:'정갈한 집밥 식탁',
+   a:'assets/diff_05_table.jpg', b:'assets/diff_05_table_b.jpg',
+   spots:[
+     {x:36.0,y:40.5,r:10.5, label:'콩나물무침 접시가 사라짐', say:'spot_5_1'},
+     {x:84.2,y:57.5,r:10.5, label:'김치 접시가 사라짐', say:'spot_5_2'},
+     {x:91.5,y:30.5,r:7.5, label:'보리차 잔이 1개 → 2개로 늘어남', say:'spot_5_3'}
    ]}
 ];
 GAMES.spot={
   play:function(api){
     var si=0, found=[], misses=0, hints=0, locked=false, hintIdx=-1;
-    var msg='다른 곳 3곳을 찾아 눌러 보세요.';
+    var N=DIFF_SCENES.length, P=3, ALL=N*P;
+    var NUMK=['','한','두','세','네','다섯','여섯'];
+    var msg='다른 곳 '+P+'곳을 찾아 눌러 보세요.';
     function sc(){ return DIFF_SCENES[si]; }
     function marks(){
       var s=sc();
@@ -2285,7 +2316,9 @@ GAMES.spot={
       Array.prototype.forEach.call(api.stage.querySelectorAll('.tap'), function(t){
         t.addEventListener('click', tap);
       });
-      api.stats([['그림',(si+1)+'/'+DIFF_SCENES.length],['찾은 곳',found.length+'/3'],['실수',misses]]);
+      fitScenes(api.stage);
+      api.after(function(){ fitScenes(api.stage); }, 120);   /* 그림 로드·레이아웃 뒤 한 번 더 */
+      api.stats([['그림',(si+1)+'/'+N],['찾은 곳',found.length+'/'+P],['실수',misses]]);
     }
     var msgT=0;
     function setMsg(t){
@@ -2294,7 +2327,7 @@ GAMES.spot={
       if(t) msgT=api.after(function(){ msg=''; var x=$('saybar'); if(x) x.textContent=''; }, 4600);  /* 잠시 뒤 사라져 그림을 가리지 않음 */
     }
     function tap(e){
-      if(locked || found.length>=3) return;
+      if(locked || found.length>=P) return;
       var wrap=e.currentTarget.parentNode, rc=wrap.getBoundingClientRect();
       var x=e.clientX-rc.left, y=e.clientY-rc.top;
       var s=sc(), best=-1, bd=1e9;
@@ -2313,20 +2346,20 @@ GAMES.spot={
         playAudio(s.spots[best].say);
         render();
         setMsg('찾았어요 · '+lab);
-        if(found.length>=3){
+        if(found.length>=P){
           locked=true;
-          api.stats([['그림',(si+1)+'/'+DIFF_SCENES.length],['찾은 곳','3/3'],['실수',misses]]);
-          if(si+1<DIFF_SCENES.length){
-            setMsg('3곳을 다 찾았어요. 다음 그림으로 가요.');
+          api.stats([['그림',(si+1)+'/'+N],['찾은 곳',P+'/'+P],['실수',misses]]);
+          if(si+1<N){
+            setMsg(P+'곳을 다 찾았어요. 다음 그림으로 가요.');
             api.say('이 그림을 다 찾았어요. 다음 그림으로 넘어가요.');
-            api.after(function(){ si++; found=[]; locked=false; hintIdx=-1; msg='다음 그림에서도 다른 곳 3곳을 찾아보세요.'; render(); }, 1900);
+            api.after(function(){ si++; found=[]; locked=false; hintIdx=-1; msg='다음 그림에서도 다른 곳 '+P+'곳을 찾아보세요.'; render(); }, 1900);
           } else {
-            setMsg('세 그림의 다른 곳 9곳을 모두 찾았어요.');
-            api.say('세 그림의 다른 곳을 모두 찾았어요.');
+            setMsg(NUMK[N]+' 그림의 다른 곳 '+ALL+'곳을 모두 찾았어요.');
+            api.say(NUMK[N]+' 그림의 다른 곳을 모두 찾았어요.');
             api.after(function(){
               var stars = misses===0?3:(misses<=2?2:1);
-              api.finish({ stars:stars, headline:'세 그림을 모두 찾으셨어요', sub:'다른 곳 9곳을 스스로 찾아내셨어요',
-                rows:[['찾은 곳','9곳'],['실수',misses+'번'],['힌트',hints+'번']], correct:9, total:9 });
+              api.finish({ stars:stars, headline:NUMK[N]+' 그림을 모두 찾으셨어요', sub:'다른 곳 '+ALL+'곳을 스스로 찾아내셨어요',
+                rows:[['찾은 곳',ALL+'곳'],['실수',misses+'번'],['힌트',hints+'번']], correct:ALL, total:ALL });
             }, 1600);
           }
         }
@@ -2338,7 +2371,7 @@ GAMES.spot={
         wrap.appendChild(m); api.after(function(){ if(m.parentNode) m.parentNode.removeChild(m); },1000);
         setMsg('여기는 같아요. 다른 곳을 찾아보세요.');
         say('여기는 같아요. 다른 곳을 찾아보세요.');
-        api.stats([['그림',(si+1)+'/'+DIFF_SCENES.length],['찾은 곳',found.length+'/3'],['실수',misses]]);
+        api.stats([['그림',(si+1)+'/'+N],['찾은 곳',found.length+'/'+P],['실수',misses]]);
       }
     }
     function hint(){
@@ -2354,7 +2387,7 @@ GAMES.spot={
     }
     function restart(){
       si=0; found=[]; misses=0; hints=0; locked=false; hintIdx=-1;
-      msg='처음부터 다시 해요. 다른 곳 3곳을 찾아 눌러 보세요.';
+      msg='처음부터 다시 해요. 다른 곳 '+P+'곳을 찾아 눌러 보세요.';
       render();
     }
     api.tip('두 그림을 비교해 다른 곳 3곳을 찾아 눌러 주세요. 두 그림 중 어느 쪽이든 누르면 돼요.');
@@ -2740,9 +2773,25 @@ function fitPhotoGrid(g){
 function fitGrids(root){
   (root||document).querySelectorAll('.pgrid').forEach(function(g){ fitPhotoGrid(g); });
 }
-/* 화면이 돌아가거나 창 크기가 바뀌면 격자를 다시 맞춥니다 */
-window.addEventListener('resize', function(){ try{ fitGrids($('pStage')); }catch(e){} });
-window.addEventListener('orientationchange', function(){ setTimeout(function(){ try{ fitGrids($('pStage')); }catch(e){} },350); });
+/* v3.9 — 틀린 그림: 그림 상자(.pwrap)를 그림 비율 그대로 화면에 맞춥니다.
+   상자 = 그림 픽셀 영역이 1:1 이므로 정답 원(%)·터치 좌표(%)가 그림과 정확히 겹칩니다. */
+function fitScenes(root){
+  (root||document).querySelectorAll('.scene').forEach(function(sc){
+    var w=sc.querySelector('.pwrap'); if(!w) return;
+    var im=w.querySelector('img');
+    var ar=4/3;
+    if(im && im.naturalWidth && im.naturalHeight) ar=im.naturalWidth/im.naturalHeight;
+    var cw=sc.clientWidth, ch=sc.clientHeight;
+    if(!cw || !ch){ setTimeout(function(){ try{ fitScenes(root); }catch(e){} }, 80); return; }
+    var W=cw, H=W/ar;
+    if(H>ch){ H=ch; W=H*ar; }
+    w.style.width=Math.floor(W)+'px';
+    w.style.height=Math.floor(W/ar)+'px';
+  });
+}
+/* 화면이 돌아가거나 창 크기가 바뀌면 격자·그림 상자를 다시 맞춥니다 */
+window.addEventListener('resize', function(){ try{ fitGrids($('pStage')); fitScenes($('pStage')); }catch(e){} });
+window.addEventListener('orientationchange', function(){ setTimeout(function(){ try{ fitGrids($('pStage')); fitScenes($('pStage')); }catch(e){} },350); });
 
 
 /* =====================================================================
@@ -2849,7 +2898,7 @@ GAMES.flag={
           locked=false; lockAll(false);
           if(q()) q().textContent=t.q;
           if(sub()) sub().textContent='반대로 하는 중이에요. 천천히 생각해 보세요';
-          playAudio(t.say);
+          api.after(function(){ if(api.alive() && cur===r) playAudio(t.say); }, 800);   /* v3.9 — 안내가 끝나고 0.8초 쉬고 지시 */
         });
         return;
       }
@@ -2863,18 +2912,27 @@ GAMES.flag={
       locked=true;
       var ans=answerOf(cur);
       lockAll(true);
+      var voice='flag_no';
       if(a===ans){
         correct++; btn.classList.add('ok'); blip(true);
         api.say(labelOf(ans)+', 맞았어요.');
-        playAudio(cur.key.indexOf('no_')===0 ? 'flag_held' : 'flag_ok');
+        voice = cur.key.indexOf('no_')===0 ? 'flag_held' : 'flag_ok';
       } else {
         miss++; btn.classList.add('no'); blip(false);
         var good=tile(ans); if(good){ good.classList.add('ok'); }
         api.say('아쉬워요. 이번에는 '+labelOf(ans)+'이에요.');
-        playAudio('flag_no');
       }
       stats();
-      api.after(function(){ i++; round(); }, 1750);
+      /* v3.9 — 정답·오답 음성이 완전히 끝난 뒤 0.8초 쉬고 다음 지시.
+         음성이 끝나지 않거나 재생이 막혔을 때만 6초 안전장치가 대신 넘깁니다. */
+      var moved=false;
+      function nextRound(){
+        if(moved || !api.alive()) return;
+        moved=true;
+        api.after(function(){ i++; round(); }, 800);
+      }
+      api.after(nextRound, 6000);
+      playAudio(voice, nextRound);
     }
     function finish(){
       var ratio=correct/plan.length;
@@ -2891,7 +2949,7 @@ GAMES.flag={
     api.foot([{label:'다시 듣기', icon:ICON.replay, fn:function(){ if(cur && FLAG_TXT[cur.key]) playAudio(FLAG_TXT[cur.key].say); }},
               {label:'처음부터', icon:ICON.shuffle, fn:function(){ i=0; correct=0; miss=0; invMode=false; locked=false; cur=null; shell(); round(); }},
               {label:'그만하기', icon:ICON.stop, fn:function(){ if(CO.on) askEndCourse(); else location.hash='#games'; }}]);
-    playAudio('game_flag', function(){ if(!started){ started=true; api.after(round, 300); } });
+    playAudio('game_flag', function(){ if(!started){ started=true; api.after(round, 900); } });   /* v3.9 — 첫 안내 끝나고 여유 */
     var guardN=0;
     api.every(function(){
       if(started) return; guardN++;

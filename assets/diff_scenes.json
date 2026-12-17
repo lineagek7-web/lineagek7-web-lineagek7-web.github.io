@@ -1,42 +1,18 @@
 {
-  "version": 3,
-  "note": "x,y는 이미지 좌상단 기준 %(0~100), r은 가로 대비 반경 %. type은 차이 유형. 화면에는 1000x750 JPEG(q84)로 넣었고 원본 1200x900은 downloads/memory_garden_diff_v4/에 있음. label은 화면 문구, say는 assets/audio/spot_N_M.mp3 안내 음성 키.",
-  "source": "Gemini(Nano Banana 3) 생성, 2026-12-17. 원본 1장 → 3곳만 바꾼 짝. 픽셀 diff로 차이 3클러스터 검증 완료.",
+  "version": 5,
+  "note": "x,y는 이미지 좌상단 기준 %(0~100), r은 가로 대비 반경 %. v3.9에서 3세트 좌표를 픽셀 diff로 재계산하고 2세트를 추가했습니다. 화면에는 1000x750 JPEG(q84). label은 화면 문구, say는 assets/audio/{say}.mp3 안내 음성 키.",
+  "source": "Gemini(Nano Banana 3) 생성, 2026-12-17. 원본 1장 → 3곳만 바꾼 짝. 픽셀 diff로 차이 3클러스터 검증 완료. 앱은 index.html의 DIFF_SCENES를 쓰고 이 파일은 기록용입니다.",
   "scenes": [
     {
       "id": "kitchen_dasik",
-      "title": "툇마루 다과상 (부엌 상)",
+      "title": "툇마루 다과상",
       "file": "assets/diff_01_kitchen.jpg",
       "file_diff": "assets/diff_01_kitchen_b.jpg",
-      "size": [
-        1000,
-        750
-      ],
+      "size": [1000, 750],
       "spots": [
-        {
-          "x": 25.3,
-          "y": 37.7,
-          "r": 9.0,
-          "type": "부분형태",
-          "label": "주전자 등나무 손잡이가 없어짐",
-          "say": "spot_1_1"
-        },
-        {
-          "x": 62.8,
-          "y": 56.7,
-          "r": 7.0,
-          "type": "개수변화",
-          "label": "귤이 3개 → 4개로 하나 늘어남",
-          "say": "spot_1_2"
-        },
-        {
-          "x": 63.9,
-          "y": 83.2,
-          "r": 11.0,
-          "type": "사물삭제",
-          "label": "나무 바닥의 안경이 사라짐",
-          "say": "spot_1_3"
-        }
+        { "x": 25.6, "y": 38.0, "r": 9.0, "type": "부분형태", "label": "주전자 등나무 손잡이가 없어짐", "say": "spot_1_1" },
+        { "x": 63.1, "y": 56.6, "r": 7.0, "type": "개수변화", "label": "귤이 3개 → 4개로 하나 늘어남", "say": "spot_1_2" },
+        { "x": 63.7, "y": 82.8, "r": 10.0, "type": "사물삭제", "label": "나무 바닥의 안경이 사라짐", "say": "spot_1_3" }
       ]
     },
     {
@@ -44,35 +20,11 @@
       "title": "시골 마당 장독대",
       "file": "assets/diff_02_yard.jpg",
       "file_diff": "assets/diff_02_yard_b.jpg",
-      "size": [
-        1000,
-        750
-      ],
+      "size": [1000, 750],
       "spots": [
-        {
-          "x": 61.0,
-          "y": 58.8,
-          "r": 7.0,
-          "type": "사물삭제",
-          "label": "작은 장독 하나가 없어짐 (3개 → 2개)",
-          "say": "spot_2_1"
-        },
-        {
-          "x": 86.2,
-          "y": 68.5,
-          "r": 6.5,
-          "type": "사물추가",
-          "label": "광주리 옆에 늙은 호박이 생김",
-          "say": "spot_2_2"
-        },
-        {
-          "x": 26.6,
-          "y": 81.1,
-          "r": 8.0,
-          "type": "개수변화",
-          "label": "고무신이 한 켤레 → 한 짝만 남음",
-          "say": "spot_2_3"
-        }
+        { "x": 60.0, "y": 58.1, "r": 7.5, "type": "사물삭제", "label": "작은 장독 하나가 없어짐 (3개 → 2개)", "say": "spot_2_1" },
+        { "x": 86.1, "y": 68.2, "r": 6.5, "type": "사물추가", "label": "광주리 옆에 늙은 호박이 생김", "say": "spot_2_2" },
+        { "x": 26.2, "y": 81.7, "r": 7.5, "type": "개수변화", "label": "고무신이 한 켤레 → 한 짝만 남음", "say": "spot_2_3" }
       ]
     },
     {
@@ -80,35 +32,35 @@
       "title": "햇살 드는 거실",
       "file": "assets/diff_03_livingroom.jpg",
       "file_diff": "assets/diff_03_livingroom_b.jpg",
-      "size": [
-        1000,
-        750
-      ],
+      "size": [1000, 750],
       "spots": [
-        {
-          "x": 54.0,
-          "y": 52.5,
-          "r": 8.5,
-          "type": "사물삭제",
-          "label": "소파의 초록 쿠션이 없어짐",
-          "say": "spot_3_1"
-        },
-        {
-          "x": 60.0,
-          "y": 78.0,
-          "r": 4.5,
-          "type": "개수변화",
-          "label": "찻잔이 2개 → 1개 (오른쪽 찻잔이 없어짐)",
-          "say": "spot_3_2"
-        },
-        {
-          "x": 53.5,
-          "y": 79.3,
-          "r": 4.5,
-          "type": "사물추가",
-          "label": "탁자 위에 귤 2개가 생김",
-          "say": "spot_3_3"
-        }
+        { "x": 51.5, "y": 55.3, "r": 9.0, "type": "사물삭제", "label": "소파의 초록 쿠션이 없어짐", "say": "spot_3_1" },
+        { "x": 60.8, "y": 77.3, "r": 5.5, "type": "개수변화", "label": "찻잔이 2개 → 1개 (오른쪽 찻잔이 없어짐)", "say": "spot_3_2" },
+        { "x": 54.6, "y": 79.5, "r": 5.0, "type": "사물추가", "label": "탁자 위에 귤 2개가 생김", "say": "spot_3_3" }
+      ]
+    },
+    {
+      "id": "garden_bench",
+      "title": "정원 꽃밭 나무 벤치",
+      "file": "assets/diff_04_bench.jpg",
+      "file_diff": "assets/diff_04_bench_b.jpg",
+      "size": [1000, 750],
+      "spots": [
+        { "x": 68.0, "y": 47.4, "r": 8.0, "type": "사물추가", "label": "벤치 위에 나무 바구니가 새로 생김", "say": "spot_4_1" },
+        { "x": 22.0, "y": 73.5, "r": 7.5, "type": "개수변화", "label": "꽃 화분이 3개 → 4개로 하나 늘어남", "say": "spot_4_2" },
+        { "x": 69.0, "y": 76.5, "r": 11.0, "type": "사물삭제", "label": "벤치 오른쪽 물뿌리개가 사라짐", "say": "spot_4_3" }
+      ]
+    },
+    {
+      "id": "home_table",
+      "title": "정갈한 집밥 식탁",
+      "file": "assets/diff_05_table.jpg",
+      "file_diff": "assets/diff_05_table_b.jpg",
+      "size": [1000, 750],
+      "spots": [
+        { "x": 36.0, "y": 40.5, "r": 10.5, "type": "사물삭제", "label": "콩나물무침 접시가 사라짐", "say": "spot_5_1" },
+        { "x": 84.2, "y": 57.5, "r": 10.5, "type": "사물삭제", "label": "김치 접시가 사라짐", "say": "spot_5_2" },
+        { "x": 91.5, "y": 30.5, "r": 7.5, "type": "개수변화", "label": "보리차 잔이 1개 → 2개로 늘어남", "say": "spot_5_3" }
       ]
     }
   ]
